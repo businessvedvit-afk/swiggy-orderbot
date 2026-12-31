@@ -17,6 +17,7 @@ from telegram import (
     KeyboardButton,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
+    WebAppInfo,
 )
 from telegram.ext import (
     Application,
@@ -44,6 +45,7 @@ EXTRACTED_APIS = {
 }
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "9153389518:AAGY-qiFOJqL_U16ZYCBzLHeVg4w1kQmBaE").strip()
+MINI_APP_URL = os.getenv("MINI_APP_URL", "https://businessvedvit-afk.github.io/swiggy-orderbot/miniapp/").strip()
 SESSIONS_DIR = os.getenv("SESSIONS_DIR", "tg_sessions")
 SESSION_TTL_SECONDS = int(os.getenv("SESSION_TTL_SECONDS", "86400"))
 MAX_CONCURRENT_UPDATES = int(os.getenv("MAX_CONCURRENT_UPDATES", "32"))
@@ -371,6 +373,7 @@ async def fetch_restaurant_items(restaurant_id: str, session: Optional[Dict[str,
 
 def main_keyboard() -> ReplyKeyboardMarkup:
     keyboard = [
+        [KeyboardButton("Swiggy", web_app=WebAppInfo(url=MINI_APP_URL))],
         [KeyboardButton("🔍 Search Restaurant"), KeyboardButton("🛒 Cart & Order")],
         [KeyboardButton("🔐 Number Login"), KeyboardButton("📥 JSON Login")],
         [KeyboardButton("📤 Export JSON"), KeyboardButton("🔌 APIs")],
@@ -611,5 +614,3 @@ def main():
 if __name__ == "__main__":
     main()
 EOF
-nohup python3 bot.py > bot.log 2>&1 &
-sleep 1 && tail -n 20 bot.log

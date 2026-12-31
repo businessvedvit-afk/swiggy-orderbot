@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swiggy — Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root { --bg:#eef2f6; --surface:#fff; --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --swiggy:#fc8019; --blue:#1d8fe1; }
+    * { box-sizing:border-box; font-family:system-ui,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--ink); padding-bottom:84px; }
+    .app-shell { max-width:440px; margin:0 auto; min-height:100vh; background:#f4f6f9; }
+    .banner { background:linear-gradient(90deg,#1b8ae0,#38a3f1); color:#fff; padding:8px 14px; font-size:12px; font-weight:600; display:flex; justify-content:space-between; }
+    .svc-bar { background:var(--surface); border-bottom:1px solid var(--line); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; }
+    .swiggy-mark { width:30px; height:30px; border-radius:9px; background:var(--swiggy); color:#fff; font-weight:900; display:grid; place-items:center; }
+    .content { padding:12px; }
+    .card { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px; }
+    input, textarea { width:100%; border:1px solid #cbd5e1; border-radius:12px; padding:10px; margin-bottom:10px; }
+    .btn { width:100%; border:none; border-radius:12px; padding:11px; font-weight:800; color:#fff; background:var(--swiggy); cursor:pointer; }
+    .btn-blue { background:var(--blue); }
+    .hidden { display:none; }
+    .bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:440px; background:#fff; border-top:1px solid var(--line); display:grid; grid-template-columns:repeat(4,1fr); padding:6px 0; }
+    .nav-item { background:none; border:none; font-size:11px; font-weight:700; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="banner"><span>Swiggy Free Mode</span><button onclick="openTab('search')">ORDER</button></div>
+    <div class="svc-bar">
+      <div style="display:flex;align-items:center;gap:8px;"><div class="swiggy-mark">S</div><b>Swiggy PRO</b></div>
+      <span id="acctTag">No Account</span>
+    </div>
+    <div class="content">
+      <section id="tab-accounts" class="card">
+        <h3>Accounts (JSON + OTP)</h3>
+        <input id="phoneInput" maxlength="10" placeholder="10-digit mobile" />
+        <button class="btn" onclick="sendOtp()">Send OTP</button>
+        <textarea id="jsonInput" placeholder='{"token":"...","tid":"...","sid":"..."}' style="margin-top:10px;"></textarea>
+        <button class="btn btn-blue" onclick="loginJson()">Login Via JSON</button>
+        <pre id="authOut"></pre>
+      </section>
+      <section id="tab-search" class="card hidden">
+        <h3>Search Restaurant</h3>
+        <input id="searchInput" placeholder="Bikanervala" />
+        <button class="btn" onclick="searchRest()">Search</button>
+        <div id="restOut"></div>
+      </section>
+      <section id="tab-cart" class="card hidden"><h3>Cart</h3><div id="cartOut">Empty</div></section>
+      <section id="tab-tools" class="card hidden"><h3>APIs</h3><pre id="apiOut"></pre></section>
+    </div>
+    <nav class="bottom-nav">
+      <button class="nav-item" onclick="openTab('accounts')">Accounts</button>
+      <button class="nav-item" onclick="openTab('search')">Search</button>
+      <button class="nav-item" onclick="openTab('cart')">Cart</button>
+      <button class="nav-item" onclick="openTab('tools')">Tools</button>
+    </nav>
+  </div>
+  <script>
+    const tg = window.Telegram?.WebApp; if (tg) { tg.ready(); tg.expand(); }
+    const API = {
+      otpReq: "https://profile.swiggy.com/api/v3/app/sms_otp",
+      search: "https://www.swiggy.com/dapi/restaurants/search/v3",
+      menu: "https://www.swiggy.com/mapi/menu/pl"
+    };
+    document.getElementById("apiOut").textContent = JSON.stringify(API, null, 2);
+    function openTab(t) {
+      for (const k of ["accounts","search","cart","tools"]) document.getElementById("tab-"+k).classList.toggle("hidden", k!==t);
+    }
+    function loginJson() {
+      const s = JSON.parse(document.getElementById("jsonInput").value);
+      localStorage.setItem("swiggy_session", JSON.stringify(s));
+      document.getElementById("acctTag").textContent = s.mobile || "JSON";
+      document.getElementById("authOut").textContent = JSON.stringify(s, null, 2);
+    }
+    async function sendOtp() {
+      const p = document.getElementById("phoneInput").value.trim();
+      const r = await fetch(`${API.otpReq}?mobile=${p}`).catch(() => null);
+      document.getElementById("authOut").textContent = r ? await r.text() : "CORS/Network blocked";
+    }
+    async function searchRest() {
+      const q = document.getElementById("searchInput").value.trim();
+      const r = await fetch(`${API.search}?lat=28.7385&lng=77.0822&str=${encodeURIComponent(q)}`).catch(() => null);
+      document.getElementById("restOut").textContent = r ? await r.text() : "CORS/Network blocked";
+    }
+  </script>
+</body>
+</html>
