@@ -659,6 +659,125 @@ async def start_web_server(app: Application):
                 web_app.router.add_post(_path, _fn)
         except RuntimeError:
             pass
+    # scoutz_full_api_v2
+    from aiohttp import web as _sweb
+    _SCOUTZ_STORE = {
+        "accounts": [],
+        "active_account": None,
+        "session": None,
+        "addresses": [],
+        "selected_address_id": None,
+        "cart": [],
+        "orders": [],
+        "distance_km": None,
+        "swiggy_one": False,
+        "order_fee": 0.0,
+        "discount": 0.0,
+        "coupon": None,
+    }
+    def _scoutz_quote(st):
+        items = st.get("cart") or []
+        item_total = round(sum(float(i.get("price", 0)) * int(i.get("qty", 1)) for i in items), 2)
+        dist = st.get("distance_km")
+        one = bool(st.get("swiggy_one"))
+        eligible = bool(one and dist is not None and float(dist) <= 7.0)
+        delivery_fee = 0.0 if not items else (0.0 if eligible else 118.0)
+        one_fee = 1.0 if (one and items) else 0.0
+        order_fee = max(0.0, float(st.get("order_fee") or 0.0))
+        discount = max(0.0, float(st.get("discount") or 0.0))
+        total = 0.0 if not items else max(0.0, round(item_total + delivery_fee + one_fee + order_fee - discount, 2))
+        return {
+            "item_total": item_total,
+            "distance_km": dist,
+            "max_free_delivery_km": 7.0,
+            "free_delivery_eligible": eligible,
+            "delivery_fee": delivery_fee,
+            "swiggy_one_fee": one_fee,
+            "order_fee": order_fee,
+            "discount": discount,
+            "total": total,
+        }
+    def _scoutz_payload():
+        return {**_SCOUTZ_STORE, "quote": _scoutz_quote(_SCOUTZ_STORE)}
+    async def _s_state(req): return _sweb.json_response(_scoutz_payload())
+    async def _s_quote(req): return _sweb.json_response(_scoutz_quote(_SCOUTZ_STORE))
+    async def _s_account(req):
+        d = await req.json()
+        phone = (d.get("phone") or "").strip()
+        if not phone: return _sweb.json_response({"ok": False, "error": "phone_required"}, status=400)
+        if phone not in _SCOUTZ_STORE["accounts"]: _SCOUTZ_STORE["accounts"].append(phone)
+        _SCOUTZ_STORE["active_account"] = phone
+        _SCOUTZ_STORE["session"] = {"phone": phone, "otp_verified": bool(d.get("otp")), "orders_count": len(_SCOUTZ_STORE["orders"])}
+        return _sweb.json_response({"ok": True, "state": _scoutz_payload()})
+    async def _s_sess_import(req):
+        d = await req.json()
+        sess = d.get("session") if isinstance(d.get("session"), dict) else d
+        _SCOUTZ_STORE["session"] = sess
+        if sess.get("phone"):
+            _SCOUTZ_STORE["active_account"] = str(sess["phone"])
+            if _SCOUTZ_STORE["active_account"] not in _SCOUTZ_STORE["accounts"]:
+                _SCOUTZ_STORE["accounts"].append(_SCOUTZ_STORE["active_account"])
+        return _sweb.json_response({"ok": True, "state": _scoutz_payload()})
+    async def _s_sess_json(req):
+        return _sweb.json_response({"ok": True, "session": _SCOUTZ_STORE.get("session") or {}})
+    async def _s_sess_logout(req):
+        _SCOUTZ_STORE["session"] = None
+        _SCOUTZ_STORE["active_account"] = None
+        return _sweb.json_response({"ok": True, "state": _scoutz_payload()})
+    async def _s_addr_add(req):
+        d = await req.json()
+        line = (d.get("line") or "").strip()
+        if not line: return _sweb.json_response({"ok": False, "error": "address_required"}, status=400)
+        km = d.get("distance_km")
+        addr = {"id": f"addr_{len(_SCOUTZ_STORE['addresses'])+1}", "label": (d.get("label") or "Home").strip(), "line": line, "distance_km": None if km is None else float(km)}
+        _SCOUTZ_STORE["addresses"].append(addr)
+        _SCOUTZ_STORE["selected_address_id"] = addr["id"]
+        _SCOUTZ_STORE["distance_km"] = addr["distance_km"]
+        return _sweb.json_response({"ok": True, "state": _scoutz_payload()})
+    async def _s_addr_select(req):
+        d = await req.json()
+        aid = d.get("id")
+        found = next((a for a in _SCOUTZ_STORE["addresses"] if a["id"] == aid), None)
+        if found:
+            _SCOUTZ_STORE["selected_address_id"] = found["id"]
+            _SCOUTZ_STORE["distance_km"] = found.get("distance_km")
+        return _sweb.json_response({"ok": True, "state": _scoutz_payload()})
+    async def _s_addr_clear(req):
+        _SCOUTZ_STORE["addresses"] = []
+        _SCOUTZ_STORE["selected_address_id"] = None
+        _SCOUTZ_STORE["distance_km"] = None
+        return _sweb.json_response({"ok": True, "state": _scoutz_payload()})
+    async def _s_cart(req):
+        d = await req.json()
+        for k in ("cart", "swiggy_one", "order_fee", "discount", "coupon"):
+            if k in d: _SCOUTZ_STORE[k] = d[k]
+        return _sweb.json_response({"ok": True, "state": _scoutz_payload()})
+    async def _s_order(req):
+        d = await req.json()
+        q = _scoutz_quote(_SCOUTZ_STORE)
+        order = {"id": f"SF-{len(_SCOUTZ_STORE['orders'])+1001}", "items": list(_SCOUTZ_STORE["cart"]), "payment_method": d.get("payment_method") or "UPI / QR", "quote": q}
+        _SCOUTZ_STORE["orders"].insert(0, order)
+        return _sweb.json_response({"ok": True, "order": order})
+    @_sweb.middleware
+    async def _scoutz_mw_v2(request, handler):
+        if request.method == "GET" and not request.path.startswith("/api/"):
+            if request.path in ("/", "/index.html", "/miniapp", "/miniapp/", "/app", "/app/") or "text/html" in request.headers.get("Accept", ""):
+                f = Path("miniapp/index.html")
+                if f.exists():
+                    return _sweb.Response(text=f.read_text(encoding="utf-8"), content_type="text/html", headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"})
+        return await handler(request)
+    if _scoutz_mw_v2 not in web_app.middlewares:
+        web_app.middlewares.insert(0, _scoutz_mw_v2)
+    for verb, path, fn in [
+        ("GET", "/api/state", _s_state), ("GET", "/api/quote", _s_quote), ("GET", "/api/session/json", _s_sess_json),
+        ("POST", "/api/account", _s_account), ("POST", "/api/session/import", _s_sess_import), ("POST", "/api/session/logout", _s_sess_logout),
+        ("POST", "/api/address", _s_addr_add), ("POST", "/api/address/select", _s_addr_select), ("POST", "/api/address/clear", _s_addr_clear),
+        ("POST", "/api/cart", _s_cart), ("POST", "/api/order", _s_order),
+    ]:
+        try:
+            (web_app.router.add_get if verb == "GET" else web_app.router.add_post)(path, fn)
+        except RuntimeError:
+            pass
     runner = web.AppRunner(web_app)
     await runner.setup()
     await web.TCPSite(runner, "0.0.0.0", WEB_PORT).start()
