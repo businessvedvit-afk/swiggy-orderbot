@@ -1,0 +1,4 @@
+bot.log
+nohup.out
+*.bak_*
+apply_scoutz_upgrade.py
