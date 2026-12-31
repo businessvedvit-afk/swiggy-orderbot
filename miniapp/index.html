@@ -740,5 +740,28 @@ loadAccounts();
 })();
 </script>
 
+
+<script id="force-hide-empty-cart">
+(function () {
+  function hideEmptyCartBar() {
+    document.querySelectorAll('div, button, a, section').forEach((el) => {
+      if (el.children.length > 4) return;
+      const t = (el.innerText || '').replace(/\s+/g, ' ').trim();
+      if (/^0\s*items?\b.*View Cart/i.test(t) || /^0\s*items?$/i.test(t)) {
+        const bar = el.closest('[class*="dock"], [class*="cart"], [class*="bar"]') || el;
+        bar.style.setProperty('display', 'none', 'important');
+        bar.style.setProperty('visibility', 'hidden', 'important');
+      } else if (/^([1-9]\d*)\s*items?\b.*View Cart/i.test(t)) {
+        const bar = el.closest('[class*="dock"], [class*="cart"], [class*="bar"]') || el;
+        bar.style.setProperty('display', 'flex', 'important');
+        bar.style.setProperty('visibility', 'visible', 'important');
+      }
+    });
+  }
+  setInterval(hideEmptyCartBar, 300);
+  document.addEventListener('DOMContentLoaded', hideEmptyCartBar);
+})();
+</script>
+
 </body>
 </html>
