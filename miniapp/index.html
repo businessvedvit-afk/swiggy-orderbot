@@ -154,6 +154,45 @@ function selectPm(mode) {
     }
 
   </style>
+
+<style id="vfx-2050-theme">
+  :root {
+    --vfx-bg: #05070f;
+    --vfx-panel: rgba(14, 19, 36, 0.78);
+    --vfx-border: rgba(120, 180, 255, 0.22);
+    --vfx-neon: #ff6b2b;
+    --vfx-cyan: #38f2ff;
+  }
+  body {
+    background:
+      radial-gradient(circle at 18% 12%, rgba(255, 107, 43, 0.22), transparent 42%),
+      radial-gradient(circle at 85% 20%, rgba(56, 242, 255, 0.16), transparent 45%),
+      linear-gradient(160deg, #04060c 0%, #090e1c 55%, #05070f 100%) !important;
+    color: #f4f7ff;
+  }
+  .card, .panel, [class*="card"], [class*="box"] {
+    background: var(--vfx-panel) !important;
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--vfx-border) !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.08);
+    border-radius: 18px !important;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  button, .btn {
+    border-radius: 12px !important;
+    box-shadow: 0 8px 24px rgba(255, 107, 43, 0.24);
+  }
+  #cartDock, .cart-dock, .view-cart-bar, [data-cart-dock] {
+    display: none !important;
+  }
+  #cartDock.is-visible, .cart-dock.is-visible, .view-cart-bar.is-visible, [data-cart-dock].is-visible {
+    display: flex !important;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.95), rgba(6, 95, 70, 0.95)) !important;
+    box-shadow: 0 12px 34px rgba(16, 185, 129, 0.45), 0 0 0 1px rgba(56, 242, 255, 0.35);
+    transform: translateZ(0);
+  }
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -669,5 +708,37 @@ document.getElementById("couponList").innerHTML = COUPONS.map(c => `<div class="
 renderAddrs();
 loadAccounts();
 </script>
+
+<script id="vfx-2050-dock-sync">
+(function () {
+  function syncCartDock() {
+    const text = document.body.innerText || "";
+    const hasItemsMatch = text.match(/(\d+)\s*items?/i);
+    const count = hasItemsMatch ? parseInt(hasItemsMatch[1], 10) : 0;
+    const candidates = document.querySelectorAll(
+      '#cartDock, .cart-dock, .view-cart-bar, [data-cart-dock], button, a, div'
+    );
+    candidates.forEach((el) => {
+      const t = (el.textContent || '').trim();
+      if (/View Cart/i.test(t) && /items?/i.test(t) && el.offsetHeight >= 36 && el.offsetHeight <= 90) {
+        if (count > 0) {
+          el.classList.add('is-visible');
+          el.style.setProperty('display', 'flex', 'important');
+        } else {
+          el.classList.remove('is-visible');
+          el.style.setProperty('display', 'none', 'important');
+        }
+      }
+    });
+  }
+  const obs = new MutationObserver(syncCartDock);
+  document.addEventListener('DOMContentLoaded', () => {
+    syncCartDock();
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+  setInterval(syncCartDock, 600);
+})();
+</script>
+
 </body>
 </html>
