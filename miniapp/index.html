@@ -383,7 +383,7 @@
       </div>
       <div class="bill-row"><span>Item Total</span><span id="billItem">₹186.25</span></div>
       <div class="bill-row" id="oneRow"><span>3 Months Plan</span><span>₹1</span></div>
-      <div class="bill-row"><span>Delivery Fee <small style="color:#64748b">7.3 kms</small></span><span id="deliveryFee">₹118</span></div>
+      <div class="bill-row"><span>Delivery Fee <small id="distLabel" style="color:#64748b">7.3 kms</small> <small id="distRuleNote" style="color:#f59e0b;margin-left:4px;"></small></span><span id="deliveryFee">₹118</span></div>
       <div class="bill-row green"><span>Free Cash</span><span>−₹30</span></div>
       <div class="bill-row"><span>GST &amp; Other Charges</span><span>₹84.64</span></div>
       <div class="bill-total"><span>To Pay</span><span id="billTotal">₹360</span></div>
@@ -431,7 +431,7 @@
       <div class="pay-bar-label">PAY USING UPI</div>
       <div class="pay-bar-amt" id="payBarAmt">₹360</div>
     </div>
-    <button class="cta-btn" onclick="toast('Proceeding to order fee...')">🧾 Add order fee</button>
+    <button class="cta-btn" id="placeOrderBtn" onclick="placeOrderAction()">Place Order</button>
   </div>
 
   <!-- Bottom 6-Tab Nav -->
@@ -470,18 +470,48 @@
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    let qty = 1, unit = 186.25, oneAdded = true;
+    let qty = 1, unit = 186.25, oneAdded = true, distKm = 7.3, orderFee = 0;
+    const MAX_DELIVERY_FREE_KM = 7;
+
+    function syncDistanceFromApi() {
+      // Optional hook: if bot.py exposes /api/cart or /api/quote with distance_km, use it
+      if (!window.fetch) return;
+      fetch('/api/quote', { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+          if (d && typeof d.distance_km === 'number' && !Number.isNaN(d.distance_km)) {
+            distKm = d.distance_km;
+            recalc();
+          }
+        })
+        .catch(() => {});
+    }
+
     function recalc() {
       const itemTot = qty * unit;
-      const deliveryFee = oneAdded ? 0 : 118;
+      const eligibleFreeDelivery = oneAdded && distKm <= MAX_DELIVERY_FREE_KM;
+      const deliveryFee = eligibleFreeDelivery ? 0 : 118;
       const oneFee = oneAdded ? 1 : 0;
-      const total = qty === 0 ? 0 : Math.round(itemTot + oneFee + deliveryFee - 30 + 84.64);
+      const unlimitedFee = Math.max(0, Number(orderFee) || 0);
+      const total = qty === 0 ? 0 : Math.round(itemTot + oneFee + deliveryFee + unlimitedFee - 30 + 84.64);
+
+      const distEl = document.getElementById('distLabel');
+      const noteEl = document.getElementById('distRuleNote');
       const delEl = document.getElementById('deliveryFee');
-      if (delEl) {
-        delEl.innerHTML = oneAdded
-          ? '<s style="color:#64748b;margin-right:6px;">₹118</s><span style="color:#34d399;font-weight:800;">FREE</span>'
-          : '₹118';
+
+      if (distEl) distEl.textContent = distKm.toFixed(1) + ' kms';
+      if (noteEl) {
+        noteEl.textContent = distKm > MAX_DELIVERY_FREE_KM
+          ? '(One free delivery only ≤ 7km)'
+          : '(≤ 7km eligible)';
+        noteEl.style.color = distKm > MAX_DELIVERY_FREE_KM ? '#f59e0b' : '#34d399';
       }
+      if (delEl) {
+        delEl.innerHTML = eligibleFreeDelivery
+          ? '<s style="color:#64748b;margin-right:6px;">₹118</s><span style="color:#34d399;font-weight:800;">FREE</span>'
+          : '₹' + deliveryFee;
+      }
+
       document.getElementById('qty').textContent = qty;
       document.getElementById('itemPrice').textContent = '₹' + itemTot.toFixed(2);
       document.getElementById('billItem').textContent = '₹' + itemTot.toFixed(2);
@@ -491,6 +521,7 @@
       document.getElementById('payBar').style.display = qty > 0 ? 'flex' : 'none';
       document.getElementById('orderCard').style.display = qty > 0 ? 'block' : 'none';
     }
+
     function chgQty(d) { qty = Math.max(0, qty + d); recalc(); }
     function clearItem() { qty = 0; recalc(); }
     function toggleOne() {
@@ -499,7 +530,23 @@
       document.querySelector('#oneCard .remove-btn').textContent = oneAdded ? 'Remove' : 'Add';
       recalc();
     }
-    recalc();
+    function placeOrderAction() {
+      const itemTot = qty * unit;
+      const eligibleFreeDelivery = oneAdded && distKm <= MAX_DELIVERY_FREE_KM;
+      const total = qty === 0 ? 0 : Math.round(itemTot + (oneAdded ? 1 : 0) + (eligibleFreeDelivery ? 0 : 118) + (Number(orderFee) || 0) - 30 + 84.64);
+      if (tg && tg.sendData) {
+        tg.sendData(JSON.stringify({
+          action: 'place_order',
+          qty,
+          distance_km: distKm,
+          swiggy_one: oneAdded,
+          free_delivery_eligible: eligibleFreeDelivery,
+          order_fee: Number(orderFee) || 0,
+          total
+        }));
+      }
+      toast('Place Order: ₹' + total + (eligibleFreeDelivery ? ' (Free delivery ≤7km)' : ' (Delivery >7km charged)'));
+    }
     function openCoupons() { document.getElementById('cpnSheet').classList.add('open'); }
     function closeCoupons() { document.getElementById('cpnSheet').classList.remove('open'); }
     function applyCoupon(code) {
@@ -522,6 +569,8 @@
     }
     function openBot() { if (tg) tg.close(); }
     function toast(msg) { if (tg && tg.showPopup) tg.showPopup({ message: msg }); else alert(msg); }
+    syncDistanceFromApi();
+    recalc();
   </script>
 </body>
 </html>
