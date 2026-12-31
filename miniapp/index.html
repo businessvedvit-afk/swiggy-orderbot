@@ -763,5 +763,42 @@ loadAccounts();
 })();
 </script>
 
+<!-- === HIDE_EMPTY_CART_DOCK === -->
+<style id="scoutz-empty-cart-style">
+  .scoutz-cart-hidden {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+</style>
+<script id="scoutz-empty-cart-guard">
+(function () {
+  function syncCartDock() {
+    var nodes = document.querySelectorAll("div, footer, section, aside, button, a");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (!el || el === document.body || el === document.documentElement) continue;
+      if (el.closest('[class*="modal"], [id*="modal"], [class*="drawer"], [id*="drawer"]')) continue;
+      var txt = (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim();
+      var hasViewCart = /view cart/i.test(txt);
+      var hasZero = /(?:^|\b)0\s*items?\b/i.test(txt);
+      var hasPositive = /[1-9]\d*\s*items?/i.test(txt);
+      var cs = getComputedStyle(el);
+      var dock = el.closest('footer, [class*="dock"], [class*="bar"], [class*="footer"], [id*="cart"], [id*="dock"]') || el;
+      if (hasPositive) {
+        dock.classList.remove("scoutz-cart-hidden");
+      } else if (hasViewCart && hasZero && (cs.position === "fixed" || cs.position === "sticky" || el.offsetHeight <= 150)) {
+        dock.classList.add("scoutz-cart-hidden");
+      }
+    }
+  }
+  syncCartDock();
+  new MutationObserver(function () { requestAnimationFrame(syncCartDock); }).observe(
+    document.documentElement,
+    { childList: true, subtree: true, characterData: true, attributes: true }
+  );
+  setInterval(syncCartDock, 500);
+})();
+</script>
 </body>
 </html>
