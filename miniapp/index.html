@@ -26,7 +26,8 @@
     .bill-row { display: flex; justify-content: space-between; font-size: 13px; margin: 6px 0; }
     .pay-bar { position: fixed; left: 0; right: 0; bottom: 58px; background: #12152e; border-top: 1px solid #252b54; padding: 10px 14px; display: none; align-items: center; justify-content: space-between; z-index: 40; }
     .nav { position: fixed; left: 0; right: 0; bottom: 0; height: 58px; background: #0c0e21; border-top: 1px solid #1e2347; display: grid; grid-template-columns: repeat(6, 1fr); z-index: 50; }
-    .nav button { background: none; border: none; color: #7e87b0; font-size: 10px; font-weight: 700; cursor: pointer; }
+    .nav button { background: none; border: none; color: #7e87b0; font-size: 10px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+    .nav button svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
     .nav button.active { color: var(--blue); }
     .hidden { display: none; }
   </style>
@@ -128,13 +129,31 @@
     <button class="btn btn-green" onclick="placeOrder()">Place Order</button>
   </div>
 
-  <div class="nav" id="bottomNav">
-    <button data-tab="accounts">Accounts</button>
-    <button data-tab="address" class="active">Address</button>
-    <button data-tab="search">Search</button>
-    <button data-tab="cart">Cart</button>
-    <button data-tab="orders">Orders</button>
-    <button data-tab="tools">Tools</button>
+    <div class="nav" id="bottomNav">
+    <button data-tab="accounts">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>
+      <span>Accounts</span>
+    </button>
+    <button data-tab="address" class="active">
+      <svg viewBox="0 0 24 24"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      <span>Address</span>
+    </button>
+    <button data-tab="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <span>Search</span>
+    </button>
+    <button data-tab="cart">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.5L22 7H6"/></svg>
+      <span>Cart</span>
+    </button>
+    <button data-tab="orders">
+      <svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+      <span>Orders</span>
+    </button>
+    <button data-tab="tools">
+      <svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-12h-7l0-8z"/></svg>
+      <span>Tools</span>
+    </button>
   </div>
 
   <script>
