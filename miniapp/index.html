@@ -7,570 +7,264 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0c0e21;
-      --bg-2: #12152e;
-      --card: #181c3a;
-      --card-2: #1f2448;
-      --border: #2a2f59;
-      --text: #f3f5ff;
-      --muted: #98a0c3;
-      --blue: #38bdf8;
-      --blue-bg: #163a5f;
-      --green: #10b981;
-      --green-dark: #0e9f6e;
-      --purple: #7c3aed;
-      --orange: #f59e0b;
-      --red: #ef4444;
-      --red-bg: rgba(239, 68, 68, 0.16);
+      --bg: #0c0e21; --card: #181c3a; --border: #2a2f59;
+      --text: #f3f5ff; --muted: #98a0c3; --blue: #38bdf8; --green: #10b981;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 132px; -webkit-tap-highlight-color: transparent; }
-
-    /* Top Promo Bar */
-    .promo-bar {
-      background: linear-gradient(90deg, #1d5d8c, #2472a4);
-      padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;
-      font-size: 13px; font-weight: 600;
-    }
-    .promo-bar .left { display: flex; align-items: center; gap: 8px; }
-    .open-bot-btn {
-      background: #fff; color: #0b1930; border: none; border-radius: 6px;
-      padding: 5px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-
-    /* App Header */
-    .header {
-      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
-      background: var(--bg); border-bottom: 1px solid #1b2042;
-    }
-    .brand { display: flex; align-items: center; gap: 8px; }
-    .brand-logo {
-      width: 28px; height: 28px; border-radius: 8px;
-      background: linear-gradient(135deg, #38bdf8, #0284c7);
-      display: grid; place-items: center; font-weight: 900; font-size: 16px; color: #fff;
-    }
-    .brand-title { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
-    .pro-badge {
-      background: #2b234d; color: #ff6b6b; border: 1px solid #4c2d5c;
-      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px;
-    }
-    .header-right { display: flex; align-items: center; gap: 8px; }
-    .acc-pill {
-      background: #1a2142; border: 1px solid var(--border); color: var(--text);
-      padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 600;
-      display: flex; align-items: center; gap: 6px;
-    }
-    .gear-btn {
-      width: 30px; height: 30px; border-radius: 8px; background: #1a2142;
-      border: 1px solid var(--border); color: #cbd5e1; display: grid; place-items: center; cursor: pointer;
-    }
-
-    .wrap { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px;
-    }
-
-    /* Group Cart Card */
-    .gc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
-    .gc-title { font-size: 14px; font-weight: 700; color: #e2e8f0; display: flex; align-items: center; gap: 6px; }
-    .gc-sub { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
-    .toggle {
-      width: 44px; height: 24px; border-radius: 999px; background: #3b426b;
-      position: relative; cursor: pointer; transition: 0.2s; border: none;
-    }
-    .toggle.on { background: #38bdf8; }
-    .toggle.purple.on { background: #9333ea; }
-    .toggle::after {
-      content: ""; width: 18px; height: 18px; border-radius: 50%; background: #fff;
-      position: absolute; top: 3px; left: 3px; transition: 0.2s;
-    }
-    .toggle.on::after { left: 23px; }
-    .input-row { display: flex; gap: 8px; margin-top: 8px; }
-    .input-row input {
-      flex: 1; background: #12152e; border: 1px solid #2b325c; border-radius: 10px;
-      padding: 10px 12px; color: var(--text); font-size: 12.5px; outline: none;
-    }
-    .input-row input::placeholder { color: #647099; }
-    .go-btn {
-      width: 40px; border-radius: 10px; border: none; background: #38bdf8;
-      color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
-    }
-
-    /* Address Card */
-    .addr-card {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
-    }
-    .addr-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .addr-pin { font-size: 18px; color: #60a5fa; }
-    .addr-title { font-size: 13.5px; font-weight: 700; }
-    .addr-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
-
-    /* Your Order */
-    .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 2px 2px 0; }
-    .sec-title { font-size: 14px; font-weight: 800; }
-    .sec-meta { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .rest-row { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid #242a52; }
-    .rest-left { display: flex; align-items: center; gap: 10px; }
-    .rest-img {
-      width: 42px; height: 42px; border-radius: 10px; object-fit: cover;
-      background: #2b325c; display: grid; place-items: center; font-size: 20px;
-    }
-    .rest-name { font-size: 14px; font-weight: 700; }
-    .rest-loc { font-size: 11.5px; color: var(--muted); }
-    .trash-btn {
-      width: 30px; height: 30px; border-radius: 8px; border: 1px solid rgba(239,68,68,.35);
-      background: var(--red-bg); color: var(--red); cursor: pointer; display: grid; place-items: center;
-    }
-    .item-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0 8px; }
-    .item-name { font-size: 13.5px; font-weight: 600; }
-    .item-wt { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .item-right { display: flex; align-items: center; gap: 10px; }
-    .stepper {
-      display: flex; align-items: center; gap: 10px; background: var(--green);
-      color: #fff; border-radius: 8px; padding: 4px 10px; font-weight: 800; font-size: 13px;
-    }
-    .stepper button { background: none; border: none; color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; }
-    .item-price { font-size: 13.5px; font-weight: 800; min-width: 58px; text-align: right; }
-    .cooking-link { color: #38bdf8; font-size: 12px; font-weight: 600; margin-top: 6px; display: inline-block; cursor: pointer; }
-
-    /* Coupon Row */
-    .row-card { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
-    .row-left { display: flex; align-items: center; gap: 10px; }
-    .row-icon {
-      width: 32px; height: 32px; border-radius: 9px; background: #1f335c;
-      display: grid; place-items: center; color: #38bdf8; font-size: 15px;
-    }
-    .row-title { font-size: 13.5px; font-weight: 700; }
-    .row-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
-
-    /* Random Receiver & Swiggy One */
-    .one-card {
-      background: linear-gradient(135deg, #272038, #1a1f3d);
-      border: 1px solid #593b2a; display: flex; align-items: center; justify-content: space-between;
-    }
-    .one-badge {
-      width: 34px; height: 34px; border-radius: 50%; background: rgba(245,158,11,0.16);
-      border: 1px solid #b45309; color: #fbbf24; font-size: 10px; font-weight: 900;
-      display: grid; place-items: center;
-    }
-    .one-price {
-      background: rgba(245,158,11,0.18); color: #fbbf24; font-size: 11px;
-      font-weight: 800; padding: 2px 6px; border-radius: 5px; margin-left: 6px;
-    }
-    .remove-btn {
-      background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.35);
-      color: #f87171; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 8px; cursor: pointer;
-    }
-
-    /* Bill Details */
-    .bill-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    .bill-row { display: flex; justify-content: space-between; font-size: 12.5px; color: #cbd5e1; margin: 7px 0; }
-    .bill-row.green { color: #34d399; font-weight: 600; }
-    .bill-total {
-      display: flex; justify-content: space-between; font-size: 16px; font-weight: 800;
-      padding-top: 10px; margin-top: 8px; border-top: 1px solid #262c54;
-    }
-
-    /* Payment Method */
-    .pay-opt {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px; border-radius: 12px; border: 1px solid #272e57; background: #141833;
-      margin-top: 8px; cursor: pointer;
-    }
-    .pay-opt.active { border-color: #10b981; background: rgba(16,185,129,0.08); }
-    .pay-left { display: flex; align-items: center; gap: 10px; }
-    .pay-icon {
-      width: 34px; height: 34px; border-radius: 9px; background: #1d2d52;
-      color: #38bdf8; display: grid; place-items: center; font-size: 11px; font-weight: 900;
-    }
-    .pay-title { font-size: 13.5px; font-weight: 700; }
-    .pay-sub { font-size: 11px; color: var(--muted); }
-    .radio {
-      width: 20px; height: 20px; border-radius: 50%; border: 2px solid #475182;
-      display: grid; place-items: center; flex-shrink: 0;
-    }
-    .pay-opt.active .radio { background: #10b981; border-color: #10b981; color: #fff; font-size: 12px; font-weight: 900; }
-
-    /* Sticky Pay Bar */
-    .pay-bar {
-      position: fixed; left: 0; right: 0; bottom: 58px;
-      background: #12152e; border-top: 1px solid #252b54;
-      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; z-index: 40;
-    }
-    .pay-bar-label { font-size: 10px; color: var(--muted); font-weight: 700; letter-spacing: 0.4px; }
-    .pay-bar-amt { font-size: 19px; font-weight: 900; }
-    .cta-btn {
-      background: var(--green); border: none; color: #fff; font-size: 14px; font-weight: 800;
-      padding: 11px 22px; border-radius: 11px; cursor: pointer; display: flex; align-items: center; gap: 7px;
-    }
-
-    /* Bottom 6-Tab Nav */
-    .nav {
-      position: fixed; left: 0; right: 0; bottom: 0; height: 58px;
-      background: #0c0e21; border-top: 1px solid #1e2347;
-      display: grid; grid-template-columns: repeat(6, 1fr); z-index: 50;
-    }
-    .nav button {
-      background: none; border: none; color: #7e87b0; font-size: 10px; font-weight: 600;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer;
-    }
-    .nav button.active { color: #38bdf8; }
-    .nav svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; }
-
-    /* Apply Coupon Sheet */
-    .sheet-bg {
-      position: fixed; inset: 0; background: rgba(4, 6, 18, 0.72); backdrop-filter: blur(5px);
-      display: none; align-items: flex-end; z-index: 100;
-    }
-    .sheet-bg.open { display: flex; }
-    .sheet {
-      width: 100%; max-height: 82vh; overflow-y: auto;
-      background: #12152e; border-top: 1px solid #2b325c; border-radius: 20px 20px 0 0; padding: 14px;
-    }
-    .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .sheet-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-    .close-btn {
-      width: 30px; height: 30px; border-radius: 50%; border: none; background: #262c54;
-      color: #cbd5e1; font-size: 16px; cursor: pointer;
-    }
-    .cpn-sec { font-size: 11px; font-weight: 800; color: #94a3b8; margin: 14px 2px 8px; display: flex; align-items: center; gap: 6px; }
-    .cpn-cnt { background: #252b54; color: #cbd5e1; padding: 1px 6px; border-radius: 99px; font-size: 10px; }
-    .cpn-card {
-      background: #181c3a; border: 1px solid #2a2f59; border-radius: 12px;
-      padding: 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px;
-    }
-    .cpn-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .cpn-icon {
-      width: 32px; height: 32px; border-radius: 8px; background: #1e355e; color: #38bdf8;
-      display: grid; place-items: center; font-size: 13px; flex-shrink: 0;
-    }
-    .cpn-code { font-size: 13px; font-weight: 800; color: #f8fafc; }
-    .cpn-tag { font-size: 9px; font-weight: 800; color: #f87171; margin-left: 4px; }
-    .cpn-desc { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 195px; }
-    .apply-btn {
-      border: 1px solid #3c4678; background: #1d2247; color: #cbd5e1;
-      padding: 6px 14px; border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .cpn-card.locked { opacity: 0.52; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 128px; }
+    .header { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1e2347; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; }
+    .pill { background: #1a2142; border: 1px solid var(--border); padding: 6px 10px; border-radius: 10px; font-size: 12px; cursor: pointer; }
+    .wrap { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px; }
+    .title { font-size: 14px; font-weight: 800; margin-bottom: 6px; }
+    .muted { font-size: 12px; color: var(--muted); }
+    .row { display: flex; gap: 8px; margin-top: 8px; }
+    input { flex: 1; background: #12152e; border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+    .btn { background: var(--blue); color: #061326; border: none; border-radius: 10px; padding: 10px 14px; font-weight: 800; cursor: pointer; }
+    .btn-green { background: var(--green); color: #fff; }
+    .bill-row { display: flex; justify-content: space-between; font-size: 13px; margin: 6px 0; }
+    .pay-bar { position: fixed; left: 0; right: 0; bottom: 58px; background: #12152e; border-top: 1px solid #252b54; padding: 10px 14px; display: none; align-items: center; justify-content: space-between; z-index: 40; }
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; height: 58px; background: #0c0e21; border-top: 1px solid #1e2347; display: grid; grid-template-columns: repeat(6, 1fr); z-index: 50; }
+    .nav button { background: none; border: none; color: #7e87b0; font-size: 10px; font-weight: 700; cursor: pointer; }
+    .nav button.active { color: var(--blue); }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-
-  <!-- Top Promo Bar -->
-  <div class="promo-bar">
-    <div class="left">🛍️ Zepto &amp; Blinkit order bot</div>
-    <button class="open-bot-btn" onclick="openBot()">OPEN BOT</button>
-  </div>
-
-  <!-- Header -->
   <div class="header">
-    <div class="brand">
-      <div class="brand-logo">S</div>
-      <div class="brand-title">Swiggy</div>
-      <span class="pro-badge">PRO</span>
-    </div>
-    <div class="header-right">
-      <div class="acc-pill">👤 <span id="accPhone">+91 8178432736</span> ⌄</div>
-      <button class="gear-btn">⚙</button>
-    </div>
+    <div class="brand">Scoutz Foodie</div>
+    <button class="pill" id="accPill" onclick="switchTab('accounts')">No Account</button>
   </div>
 
   <div class="wrap">
-    <!-- Add Items from Group Cart -->
-    <div class="card">
-      <div class="gc-head">
-        <div class="gc-title">🔗 Add Items from Group Cart</div>
-        <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+    <section id="tab-accounts" class="tab-panel hidden">
+      <div class="card">
+        <div class="title">Accounts</div>
+        <div class="muted" id="accStatus">Loading accounts from API...</div>
+        <div class="row">
+          <input id="phoneInput" placeholder="Enter phone (+91...)" />
+          <button class="btn" onclick="saveAccount()">Link</button>
+        </div>
       </div>
-      <div class="gc-sub">Paste a Swiggy group cart link to add its items.</div>
-      <div class="input-row">
-        <input id="gcLink" placeholder="r.swiggy.com/shared-cart/..." />
-        <button class="go-btn" onclick="toast('Group cart link queued')">→</button>
-      </div>
-      <div class="input-row">
-        <input id="addrLink" placeholder="Address select direct by link" />
-        <button class="go-btn" onclick="toast('Address link applied')">→</button>
-      </div>
-    </div>
+    </section>
 
-    <!-- Delivering to -->
-    <div class="card addr-card" onclick="toast('Address selector')">
-      <div class="addr-left">
-        <div class="addr-pin">📍</div>
-        <div>
-          <div class="addr-title">Delivering to Friends and Family</div>
-          <div class="addr-sub">Third Floor Budh vihar durvi dental clinic wali wali U...</div>
+    <section id="tab-address" class="tab-panel">
+      <div class="card">
+        <div class="title">Delivery Address</div>
+        <div class="muted" id="addrStatus">No address added yet. Add an address to calculate distance &amp; Swiggy One rule.</div>
+        <div class="row"><input id="addrLabel" placeholder="Label (Home / Office)" /></div>
+        <div class="row"><input id="addrLine" placeholder="Full delivery address" /></div>
+        <div class="row">
+          <input id="addrKm" type="number" step="0.1" min="0" placeholder="Distance km (e.g. 5.4)" />
+          <button class="btn" onclick="saveAddress()">Save</button>
         </div>
       </div>
-      <span style="color:#94a3b8;font-size:18px;">›</span>
-    </div>
+    </section>
 
-    <!-- Your Order -->
-    <div class="sec-head">
-      <div class="sec-title">Your Order</div>
-      <div class="sec-meta" id="orderMeta">1 item • ₹186.25</div>
-    </div>
+    <section id="tab-search" class="tab-panel hidden">
+      <div class="card">
+        <div class="title">Search Menu / Items</div>
+        <div class="row">
+          <input id="searchQuery" placeholder="Dish or restaurant name" />
+          <button class="btn" onclick="addCustomItem()">Add Item</button>
+        </div>
+        <div class="row">
+          <input id="itemName" placeholder="Item name" />
+          <input id="itemPrice" type="number" step="0.01" min="0" placeholder="Price ₹" style="max-width:110px" />
+        </div>
+      </div>
+    </section>
 
-    <div class="card" id="orderCard">
-      <div class="rest-row">
-        <div class="rest-left">
-          <div class="rest-img">🍛</div>
-          <div>
-            <div class="rest-name">Bikanervala</div>
-            <div class="rest-loc">Pitampura • 25-30 mins</div>
-          </div>
-        </div>
-        <button class="trash-btn" onclick="clearItem()">🗑</button>
+    <section id="tab-cart" class="tab-panel hidden">
+      <div class="card" id="cartEmptyCard">
+        <div class="title">Cart is empty</div>
+        <div class="muted">Add an address and items via Address / Search or API first.</div>
       </div>
-      <div class="item-row">
-        <div>
-          <div class="item-name">Chena Murki</div>
-          <div class="item-wt">250 G</div>
+      <div class="card hidden" id="cartActiveCard">
+        <div class="title">Your Order</div>
+        <div id="cartItems"></div>
+        <div class="row" style="align-items:center;justify-content:space-between;">
+          <span class="muted">Swiggy One (free delivery ≤ 7 km)</span>
+          <input type="checkbox" id="oneToggle" onchange="syncCart({ swiggy_one: this.checked })" style="flex:0 0 auto;width:20px;height:20px;" />
         </div>
-        <div class="item-right">
-          <div class="stepper">
-            <button onclick="chgQty(-1)">−</button>
-            <span id="qty">1</span>
-            <button onclick="chgQty(1)">+</button>
-          </div>
-          <div class="item-price" id="itemPrice">₹186.25</div>
+        <div class="row" style="align-items:center;gap:8px;">
+          <span class="muted">Order Fee (Unlimited)</span>
+          <input id="orderFeeInput" type="number" min="0" step="1" placeholder="0" onchange="syncCart({ order_fee: Number(this.value || 0) })" />
         </div>
       </div>
-      <span class="cooking-link" onclick="toast('Cooking request added')">🍴 Add cooking request</span>
-    </div>
 
-    <!-- Apply Coupon -->
-    <div class="card row-card" onclick="openCoupons()">
-      <div class="row-left">
-        <div class="row-icon">🎟</div>
-        <div>
-          <div class="row-title" id="couponTitle">Apply coupon</div>
-          <div class="row-sub" id="couponSub">See offers for this restaurant</div>
-        </div>
+      <div class="card hidden" id="billCard">
+        <div class="title">Bill Details</div>
+        <div class="bill-row"><span>Item Total</span><span id="bItem">₹0</span></div>
+        <div class="bill-row"><span>Delivery Fee <small id="bDist" class="muted"></small></span><span id="bDel">₹0</span></div>
+        <div class="bill-row"><span>Swiggy One Plan</span><span id="bOne">₹0</span></div>
+        <div class="bill-row"><span>Order Fee</span><span id="bFee">₹0</span></div>
+        <div class="bill-row" style="font-weight:800;font-size:15px;"><span>To Pay</span><span id="bTotal">₹0</span></div>
       </div>
-      <span style="color:#94a3b8;font-size:18px;">›</span>
-    </div>
+    </section>
 
-    <!-- Random Receiver Details -->
-    <div class="card row-card">
-      <div class="row-left">
-        <div class="row-icon" style="background:#2d204f;color:#c084fc;">👤</div>
-        <div>
-          <div class="row-title">Random Receiver Details</div>
-          <div class="row-sub">Add random receiver contacts</div>
-        </div>
+    <section id="tab-orders" class="tab-panel hidden">
+      <div class="card">
+        <div class="title">Orders</div>
+        <div class="muted" id="ordersList">No orders yet.</div>
       </div>
-      <button class="toggle purple on" onclick="this.classList.toggle('on')"></button>
-    </div>
+    </section>
 
-    <!-- Swiggy One added -->
-    <div class="card one-card" id="oneCard">
-      <div class="row-left">
-        <div class="one-badge">ONE</div>
-        <div>
-          <div class="row-title">Swiggy One added <span class="one-price">₹1</span></div>
-          <div class="row-sub">Included in your bill, pay together</div>
-        </div>
+    <section id="tab-tools" class="tab-panel hidden">
+      <div class="card">
+        <div class="title">API &amp; Session Tools</div>
+        <div class="muted" id="toolsMeta">Connected to /api/state</div>
+        <div class="row"><button class="btn" onclick="refreshState()">Refresh State</button></div>
       </div>
-      <button class="remove-btn" onclick="toggleOne()">Remove</button>
-    </div>
-
-    <!-- Bill Details -->
-    <div class="card">
-      <div class="bill-head">
-        <div class="gc-title">🧾 Bill Details</div>
-        <span style="color:#94a3b8;cursor:pointer;" onclick="recalc()">↻</span>
-      </div>
-      <div class="bill-row"><span>Item Total</span><span id="billItem">₹186.25</span></div>
-      <div class="bill-row" id="oneRow"><span>3 Months Plan</span><span>₹1</span></div>
-      <div class="bill-row"><span>Delivery Fee <small id="distLabel" style="color:#64748b">7.3 kms</small> <small id="distRuleNote" style="color:#f59e0b;margin-left:4px;"></small></span><span id="deliveryFee">₹118</span></div>
-      <div class="bill-row green"><span>Free Cash</span><span>−₹30</span></div>
-      <div class="bill-row"><span>GST &amp; Other Charges</span><span>₹84.64</span></div>
-      <div class="bill-total"><span>To Pay</span><span id="billTotal">₹360</span></div>
-    </div>
-
-    <!-- Payment Method -->
-    <div class="card">
-      <div class="gc-title" style="margin-bottom:4px;">💳 Payment Method</div>
-      <div class="pay-opt active" onclick="selPay(this)">
-        <div class="pay-left">
-          <div class="pay-icon">UPI</div>
-          <div>
-            <div class="pay-title">UPI / QR</div>
-            <div class="pay-sub">Google Pay, PhonePe, Paytm &amp; any UPI app</div>
-          </div>
-        </div>
-        <div class="radio">✓</div>
-      </div>
-      <div class="pay-opt" onclick="selPay(this)">
-        <div class="pay-left">
-          <div class="pay-icon">CARD</div>
-          <div>
-            <div class="pay-title">Credit / Debit Card</div>
-            <div class="pay-sub">Visa, Mastercard, RuPay • OTP at your bank</div>
-          </div>
-        </div>
-        <div class="radio"></div>
-      </div>
-      <div class="pay-opt" style="opacity:.45;cursor:not-allowed;">
-        <div class="pay-left">
-          <div class="pay-icon">COD</div>
-          <div>
-            <div class="pay-title">Cash on Delivery</div>
-            <div class="pay-sub">Not available for this order</div>
-          </div>
-        </div>
-        <div class="radio"></div>
-      </div>
-    </div>
+    </section>
   </div>
 
-  <!-- Sticky Pay Bar -->
   <div class="pay-bar" id="payBar">
     <div>
-      <div class="pay-bar-label">PAY USING UPI</div>
-      <div class="pay-bar-amt" id="payBarAmt">₹360</div>
+      <div class="muted" style="font-size:10px;">PAY USING UPI</div>
+      <div id="payAmt" style="font-size:18px;font-weight:900;">₹0</div>
     </div>
-    <button class="cta-btn" id="placeOrderBtn" onclick="placeOrderAction()">Place Order</button>
+    <button class="btn btn-green" onclick="placeOrder()">Place Order</button>
   </div>
 
-  <!-- Bottom 6-Tab Nav -->
-  <div class="nav">
-    <button onclick="setTab(this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>Accounts</button>
-    <button onclick="setTab(this)"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Address</button>
-    <button onclick="setTab(this)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search</button>
-    <button class="active" onclick="setTab(this)"><svg viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>Cart</button>
-    <button onclick="setTab(this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Orders</button>
-    <button onclick="setTab(this)"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>Tools</button>
-  </div>
-
-  <!-- Apply Coupon Sheet -->
-  <div class="sheet-bg" id="cpnSheet" onclick="if(event.target===this)closeCoupons()">
-    <div class="sheet">
-      <div class="sheet-head">
-        <div class="sheet-title">🎟 Apply Coupon</div>
-        <button class="close-btn" onclick="closeCoupons()">×</button>
-      </div>
-      <div class="input-row">
-        <input id="cpnInput" placeholder="Enter coupon code" />
-        <button class="go-btn" onclick="applyCoupon(document.getElementById('cpnInput').value || 'CUSTOM')">→</button>
-      </div>
-      <div class="cpn-sec">AVAILABLE COUPONS <span class="cpn-cnt">5</span></div>
-      <div class="cpn-card"><div class="cpn-left"><div class="cpn-icon">🎟</div><div><div class="cpn-code">PAYTMUPI <span class="cpn-tag">CASHBACK</span></div><div class="cpn-desc">Get upto ₹100 cashback using Paytm UPI</div></div></div><button class="apply-btn" onclick="applyCoupon('PAYTMUPI')">Apply</button></div>
-      <div class="cpn-card"><div class="cpn-left"><div class="cpn-icon">🎟</div><div><div class="cpn-code">PAYTMNEW <span class="cpn-tag">CASHBACK</span></div><div class="cpn-desc">Get flat ₹130 cashback using Paytm UPI</div></div></div><button class="apply-btn" onclick="applyCoupon('PAYTMNEW')">Apply</button></div>
-      <div class="cpn-card"><div class="cpn-left"><div class="cpn-icon">🎟</div><div><div class="cpn-code">NAVIUPINEW <span class="cpn-tag">CASHBACK</span></div><div class="cpn-desc">Get flat ₹40 cashback using Navi UPI</div></div></div><button class="apply-btn" onclick="applyCoupon('NAVIUPINEW')">Apply</button></div>
-      <div class="cpn-card"><div class="cpn-left"><div class="cpn-icon">🎟</div><div><div class="cpn-code">SUPERMONEYUPI <span class="cpn-tag">CASHBACK</span></div><div class="cpn-desc">Get flat ₹30 cashback using Super Money...</div></div></div><button class="apply-btn" onclick="applyCoupon('SUPERMONEYUPI')">Apply</button></div>
-      <div class="cpn-card"><div class="cpn-left"><div class="cpn-icon">🎟</div><div><div class="cpn-code">BHIMUPI <span class="cpn-tag">CASHBACK</span></div><div class="cpn-desc">Get upto ₹150 cashback using BHIM Payme...</div></div></div><button class="apply-btn" onclick="applyCoupon('BHIMUPI')">Apply</button></div>
-      <div class="cpn-sec">MORE OFFERS <span class="cpn-cnt">15</span></div>
-      <div class="cpn-card locked"><div class="cpn-left"><div class="cpn-icon">🎟</div><div><div class="cpn-code">AXISCC250 <span class="cpn-tag">10% OFF</span></div><div class="cpn-desc">Add ₹314 more to avail this offer</div></div></div><span>🔒</span></div>
-    </div>
+  <div class="nav" id="bottomNav">
+    <button data-tab="accounts">Accounts</button>
+    <button data-tab="address" class="active">Address</button>
+    <button data-tab="search">Search</button>
+    <button data-tab="cart">Cart</button>
+    <button data-tab="orders">Orders</button>
+    <button data-tab="tools">Tools</button>
   </div>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    let qty = 1, unit = 186.25, oneAdded = true, distKm = 7.3, orderFee = 0;
-    const MAX_DELIVERY_FREE_KM = 7;
+    let STATE = { addresses: [], cart: [], orders: [], swiggy_one: false, order_fee: 0, quote: { total: 0 } };
+    let CURRENT_TAB = 'address';
 
-    function syncDistanceFromApi() {
-      // Optional hook: if bot.py exposes /api/cart or /api/quote with distance_km, use it
-      if (!window.fetch) return;
-      fetch('/api/quote', { cache: 'no-store' })
-        .then(r => r.ok ? r.json() : null)
-        .then(d => {
-          if (d && typeof d.distance_km === 'number' && !Number.isNaN(d.distance_km)) {
-            distKm = d.distance_km;
-            recalc();
-          }
-        })
-        .catch(() => {});
-    }
-
-    function recalc() {
-      const itemTot = qty * unit;
-      const eligibleFreeDelivery = oneAdded && distKm <= MAX_DELIVERY_FREE_KM;
-      const deliveryFee = eligibleFreeDelivery ? 0 : 118;
-      const oneFee = oneAdded ? 1 : 0;
-      const unlimitedFee = Math.max(0, Number(orderFee) || 0);
-      const total = qty === 0 ? 0 : Math.round(itemTot + oneFee + deliveryFee + unlimitedFee - 30 + 84.64);
-
-      const distEl = document.getElementById('distLabel');
-      const noteEl = document.getElementById('distRuleNote');
-      const delEl = document.getElementById('deliveryFee');
-
-      if (distEl) distEl.textContent = distKm.toFixed(1) + ' kms';
-      if (noteEl) {
-        noteEl.textContent = distKm > MAX_DELIVERY_FREE_KM
-          ? '(One free delivery only ≤ 7km)'
-          : '(≤ 7km eligible)';
-        noteEl.style.color = distKm > MAX_DELIVERY_FREE_KM ? '#f59e0b' : '#34d399';
-      }
-      if (delEl) {
-        delEl.innerHTML = eligibleFreeDelivery
-          ? '<s style="color:#64748b;margin-right:6px;">₹118</s><span style="color:#34d399;font-weight:800;">FREE</span>'
-          : '₹' + deliveryFee;
-      }
-
-      document.getElementById('qty').textContent = qty;
-      document.getElementById('itemPrice').textContent = '₹' + itemTot.toFixed(2);
-      document.getElementById('billItem').textContent = '₹' + itemTot.toFixed(2);
-      document.getElementById('billTotal').textContent = '₹' + total;
-      document.getElementById('payBarAmt').textContent = '₹' + total;
-      document.getElementById('orderMeta').textContent = qty + (qty === 1 ? ' item' : ' items') + ' • ₹' + itemTot.toFixed(2);
-      document.getElementById('payBar').style.display = qty > 0 ? 'flex' : 'none';
-      document.getElementById('orderCard').style.display = qty > 0 ? 'block' : 'none';
-    }
-
-    function chgQty(d) { qty = Math.max(0, qty + d); recalc(); }
-    function clearItem() { qty = 0; recalc(); }
-    function toggleOne() {
-      oneAdded = !oneAdded;
-      document.getElementById('oneRow').style.display = oneAdded ? 'flex' : 'none';
-      document.querySelector('#oneCard .remove-btn').textContent = oneAdded ? 'Remove' : 'Add';
-      recalc();
-    }
-    function placeOrderAction() {
-      const itemTot = qty * unit;
-      const eligibleFreeDelivery = oneAdded && distKm <= MAX_DELIVERY_FREE_KM;
-      const total = qty === 0 ? 0 : Math.round(itemTot + (oneAdded ? 1 : 0) + (eligibleFreeDelivery ? 0 : 118) + (Number(orderFee) || 0) - 30 + 84.64);
-      if (tg && tg.sendData) {
-        tg.sendData(JSON.stringify({
-          action: 'place_order',
-          qty,
-          distance_km: distKm,
-          swiggy_one: oneAdded,
-          free_delivery_eligible: eligibleFreeDelivery,
-          order_fee: Number(orderFee) || 0,
-          total
-        }));
-      }
-      toast('Place Order: ₹' + total + (eligibleFreeDelivery ? ' (Free delivery ≤7km)' : ' (Delivery >7km charged)'));
-    }
-    function openCoupons() { document.getElementById('cpnSheet').classList.add('open'); }
-    function closeCoupons() { document.getElementById('cpnSheet').classList.remove('open'); }
-    function applyCoupon(code) {
-      document.getElementById('couponTitle').textContent = code + ' applied';
-      document.getElementById('couponSub').textContent = 'Tap to change offer';
-      closeCoupons();
-      toast('Applied ' + code);
-    }
-    function selPay(el) {
-      document.querySelectorAll('.pay-opt').forEach(o => {
-        o.classList.remove('active');
-        const r = o.querySelector('.radio'); if (r) r.textContent = '';
+    function switchTab(tab) {
+      CURRENT_TAB = tab;
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      const panel = document.getElementById('tab-' + tab);
+      if (panel) panel.classList.remove('hidden');
+      document.querySelectorAll('#bottomNav button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
       });
-      el.classList.add('active');
-      el.querySelector('.radio').textContent = '✓';
+      render();
     }
-    function setTab(btn) {
-      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+
+    document.getElementById('bottomNav').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-tab]');
+      if (!btn) return;
+      e.preventDefault();
+      switchTab(btn.dataset.tab);
+    });
+
+    async function refreshState() {
+      try {
+        const res = await fetch('/api/state', { cache: 'no-store' });
+        if (res.ok) STATE = await res.json();
+      } catch (_) {}
+      render();
     }
-    function openBot() { if (tg) tg.close(); }
-    function toast(msg) { if (tg && tg.showPopup) tg.showPopup({ message: msg }); else alert(msg); }
-    syncDistanceFromApi();
-    recalc();
+
+    async function saveAddress() {
+      const label = document.getElementById('addrLabel').value.trim();
+      const line = document.getElementById('addrLine').value.trim();
+      const kmVal = document.getElementById('addrKm').value;
+      const distance_km = kmVal === '' ? null : Number(kmVal);
+      const res = await fetch('/api/address', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ label, line, distance_km })
+      });
+      const data = await res.json();
+      if (data.ok) { STATE = data.state; render(); switchTab('cart'); }
+      else alert(data.error || 'Failed to save address');
+    }
+
+    async function addCustomItem() {
+      const name = document.getElementById('itemName').value.trim() || document.getElementById('searchQuery').value.trim();
+      const price = Number(document.getElementById('itemPrice').value || 0);
+      if (!name || price <= 0) return alert('Enter valid item name and price');
+      const nextCart = [...(STATE.cart || []), { name, price, qty: 1 }];
+      await syncCart({ cart: nextCart });
+      switchTab('cart');
+    }
+
+    async function syncCart(patch) {
+      const res = await fetch('/api/cart', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch)
+      });
+      const data = await res.json();
+      if (data.ok) { STATE = data.state; render(); }
+    }
+
+    async function placeOrder() {
+      const res = await fetch('/api/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ payment_method: 'UPI / QR' })
+      });
+      const data = await res.json();
+      if (data.ok) { await refreshState(); switchTab('orders'); }
+    }
+
+    function saveAccount() {
+      const p = document.getElementById('phoneInput').value.trim();
+      if (!p) return;
+      STATE.active_account = p;
+      render();
+    }
+
+    function render() {
+      const addrs = STATE.addresses || [];
+      const activeAddr = addrs.find(a => a.id === STATE.selected_address_id) || addrs[addrs.length - 1];
+      document.getElementById('addrStatus').textContent = activeAddr
+        ? `${activeAddr.label}: ${activeAddr.line} (${activeAddr.distance_km ?? 'unknown'} km)`
+        : 'No address added yet.';
+      document.getElementById('accPill').textContent = STATE.active_account || 'No Account';
+      document.getElementById('accStatus').textContent = STATE.active_account ? `Active: ${STATE.active_account}` : 'No account linked.';
+
+      const cart = STATE.cart || [];
+      const q = STATE.quote || {};
+      const hasCart = cart.length > 0;
+      document.getElementById('cartEmptyCard').classList.toggle('hidden', hasCart);
+      document.getElementById('cartActiveCard').classList.toggle('hidden', !hasCart);
+      document.getElementById('billCard').classList.toggle('hidden', !hasCart);
+      document.getElementById('payBar').style.display = (CURRENT_TAB === 'cart' && hasCart) ? 'flex' : 'none';
+
+      document.getElementById('cartItems').innerHTML = cart.map((it, idx) =>
+        `<div class="bill-row"><span>${it.name} × ${it.qty || 1}</span><span>₹${((it.price || 0) * (it.qty || 1)).toFixed(2)} <button class="pill" onclick="removeItem(${idx})">×</button></span></div>`
+      ).join('');
+      document.getElementById('oneToggle').checked = !!STATE.swiggy_one;
+      document.getElementById('orderFeeInput').value = STATE.order_fee || 0;
+
+      const distText = q.distance_km == null ? '(distance unknown)' : `(${Number(q.distance_km).toFixed(1)} km, free ≤ 7 km)`;
+      document.getElementById('bItem').textContent = `₹${Number(q.item_total || 0).toFixed(2)}`;
+      document.getElementById('bDist').textContent = distText;
+      document.getElementById('bDel').textContent = q.free_delivery_eligible ? 'FREE' : `₹${Number(q.delivery_fee || 0).toFixed(0)}`;
+      document.getElementById('bOne').textContent = `₹${Number(q.swiggy_one_fee || 0).toFixed(0)}`;
+      document.getElementById('bFee').textContent = `₹${Number(q.order_fee || 0).toFixed(0)}`;
+      document.getElementById('bTotal').textContent = `₹${Number(q.total || 0).toFixed(0)}`;
+      document.getElementById('payAmt').textContent = `₹${Number(q.total || 0).toFixed(0)}`;
+
+      const orders = STATE.orders || [];
+      document.getElementById('ordersList').innerHTML = orders.length
+        ? orders.map(o => `<div class="bill-row"><span>${o.id}</span><span>₹${Number(o.quote?.total || 0).toFixed(0)}</span></div>`).join('')
+        : 'No orders yet.';
+    }
+
+    async function removeItem(idx) {
+      const next = (STATE.cart || []).filter((_, i) => i !== idx);
+      await syncCart({ cart: next });
+    }
+
+    refreshState();
   </script>
 </body>
 </html>

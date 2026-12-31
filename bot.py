@@ -568,6 +568,97 @@ async def start_web_server(app: Application):
             web_app.router.add_get(_p, _scoutz_serve_miniapp)
         except RuntimeError:
             pass
+    # scoutz_real_api_v1
+    from aiohttp import web as _web
+    _SCOUTZ_STORE = {
+        "accounts": [],
+        "active_account": None,
+        "addresses": [],
+        "selected_address_id": None,
+        "cart": [],
+        "orders": [],
+        "distance_km": None,
+        "swiggy_one": False,
+        "order_fee": 0.0,
+    }
+    def _calc_quote(st):
+        items = st.get("cart") or []
+        item_total = round(sum(float(i.get("price", 0)) * int(i.get("qty", 1)) for i in items), 2)
+        dist = st.get("distance_km")
+        one = bool(st.get("swiggy_one"))
+        eligible_free = bool(one and dist is not None and float(dist) <= 7.0)
+        base_delivery = 0.0 if not items else (0.0 if eligible_free else 118.0)
+        one_fee = 1.0 if (one and items) else 0.0
+        order_fee = max(0.0, float(st.get("order_fee") or 0.0))
+        total = 0.0 if not items else round(item_total + base_delivery + one_fee + order_fee, 2)
+        return {
+            "item_total": item_total,
+            "distance_km": dist,
+            "max_free_delivery_km": 7.0,
+            "free_delivery_eligible": eligible_free,
+            "delivery_fee": base_delivery,
+            "swiggy_one_fee": one_fee,
+            "order_fee": order_fee,
+            "total": total,
+        }
+    async def _api_state(request):
+        return _web.json_response({**_SCOUTZ_STORE, "quote": _calc_quote(_SCOUTZ_STORE)})
+    async def _api_address_add(request):
+        data = await request.json()
+        addr = {
+            "id": data.get("id") or f"addr_{len(_SCOUTZ_STORE['addresses'])+1}",
+            "label": (data.get("label") or "Home").strip(),
+            "line": (data.get("line") or "").strip(),
+            "lat": data.get("lat"),
+            "lng": data.get("lng"),
+            "distance_km": data.get("distance_km"),
+        }
+        if not addr["line"]:
+            return _web.json_response({"ok": False, "error": "address_required"}, status=400)
+        _SCOUTZ_STORE["addresses"].append(addr)
+        _SCOUTZ_STORE["selected_address_id"] = addr["id"]
+        if addr["distance_km"] is not None:
+            _SCOUTZ_STORE["distance_km"] = float(addr["distance_km"])
+        return _web.json_response({"ok": True, "state": {**_SCOUTZ_STORE, "quote": _calc_quote(_SCOUTZ_STORE)}})
+    async def _api_cart_set(request):
+        data = await request.json()
+        if "cart" in data and isinstance(data["cart"], list):
+            _SCOUTZ_STORE["cart"] = data["cart"]
+        if "swiggy_one" in data:
+            _SCOUTZ_STORE["swiggy_one"] = bool(data["swiggy_one"])
+        if "order_fee" in data:
+            _SCOUTZ_STORE["order_fee"] = max(0.0, float(data["order_fee"] or 0.0))
+        if "distance_km" in data:
+            _SCOUTZ_STORE["distance_km"] = None if data["distance_km"] is None else float(data["distance_km"])
+        return _web.json_response({"ok": True, "state": {**_SCOUTZ_STORE, "quote": _calc_quote(_SCOUTZ_STORE)}})
+    async def _api_quote(request):
+        return _web.json_response(_calc_quote(_SCOUTZ_STORE))
+    async def _api_order_place(request):
+        data = await request.json()
+        quote = _calc_quote(_SCOUTZ_STORE)
+        order = {
+            "id": f"ORD-{len(_SCOUTZ_STORE['orders'])+1001}",
+            "address_id": _SCOUTZ_STORE.get("selected_address_id"),
+            "items": list(_SCOUTZ_STORE["cart"]),
+            "payment_method": data.get("payment_method") or "UPI / QR",
+            "quote": quote,
+        }
+        _SCOUTZ_STORE["orders"].insert(0, order)
+        return _web.json_response({"ok": True, "order": order})
+    for _m, _path, _fn in [
+        ("GET", "/api/state", _api_state),
+        ("GET", "/api/quote", _api_quote),
+        ("POST", "/api/address", _api_address_add),
+        ("POST", "/api/cart", _api_cart_set),
+        ("POST", "/api/order", _api_order_place),
+    ]:
+        try:
+            if _m == "GET":
+                web_app.router.add_get(_path, _fn)
+            else:
+                web_app.router.add_post(_path, _fn)
+        except RuntimeError:
+            pass
     runner = web.AppRunner(web_app)
     await runner.setup()
     await web.TCPSite(runner, "0.0.0.0", WEB_PORT).start()
