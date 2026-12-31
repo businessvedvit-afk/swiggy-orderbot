@@ -383,7 +383,7 @@
       </div>
       <div class="bill-row"><span>Item Total</span><span id="billItem">₹186.25</span></div>
       <div class="bill-row" id="oneRow"><span>3 Months Plan</span><span>₹1</span></div>
-      <div class="bill-row"><span>Delivery Fee <small style="color:#64748b">7.3 kms</small></span><span>₹118</span></div>
+      <div class="bill-row"><span>Delivery Fee <small style="color:#64748b">7.3 kms</small></span><span id="deliveryFee">₹118</span></div>
       <div class="bill-row green"><span>Free Cash</span><span>−₹30</span></div>
       <div class="bill-row"><span>GST &amp; Other Charges</span><span>₹84.64</span></div>
       <div class="bill-total"><span>To Pay</span><span id="billTotal">₹360</span></div>
@@ -473,7 +473,15 @@
     let qty = 1, unit = 186.25, oneAdded = true;
     function recalc() {
       const itemTot = qty * unit;
-      const total = qty === 0 ? 0 : Math.round(itemTot + (oneAdded ? 1 : 0) + 118 - 30 + 84.64);
+      const deliveryFee = oneAdded ? 0 : 118;
+      const oneFee = oneAdded ? 1 : 0;
+      const total = qty === 0 ? 0 : Math.round(itemTot + oneFee + deliveryFee - 30 + 84.64);
+      const delEl = document.getElementById('deliveryFee');
+      if (delEl) {
+        delEl.innerHTML = oneAdded
+          ? '<s style="color:#64748b;margin-right:6px;">₹118</s><span style="color:#34d399;font-weight:800;">FREE</span>'
+          : '₹118';
+      }
       document.getElementById('qty').textContent = qty;
       document.getElementById('itemPrice').textContent = '₹' + itemTot.toFixed(2);
       document.getElementById('billItem').textContent = '₹' + itemTot.toFixed(2);
@@ -491,6 +499,7 @@
       document.querySelector('#oneCard .remove-btn').textContent = oneAdded ? 'Remove' : 'Add';
       recalc();
     }
+    recalc();
     function openCoupons() { document.getElementById('cpnSheet').classList.add('open'); }
     function closeCoupons() { document.getElementById('cpnSheet').classList.remove('open'); }
     function applyCoupon(code) {
