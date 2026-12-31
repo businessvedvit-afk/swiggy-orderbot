@@ -800,5 +800,63 @@ loadAccounts();
   setInterval(syncCartDock, 500);
 })();
 </script>
+<!-- === GATE_UPI_QR_UNTIL_PLACE_ORDER === -->
+<style id="scoutz-upi-gate-style">
+  .scoutz-qr-locked [id*="qr" i],
+  .scoutz-qr-locked [class*="qr" i],
+  .scoutz-qr-locked [id*="upi-intent" i],
+  .scoutz-qr-locked [class*="upi-intent" i],
+  .scoutz-qr-locked canvas,
+  .scoutz-qr-locked svg[data-qr="true"] {
+    display: none !important;
+  }
+</style>
+<script id="scoutz-upi-gate">
+(function () {
+  var unlocked = false;
+
+  function applyQrGate() {
+    var root = document.body;
+    if (!root) return;
+    var text = (root.innerText || "");
+    var isZeroAmt = /Amount:\s*₹?0(\.00)?/i.test(text) && !/Amount:\s*₹?[1-9]/i.test(text);
+
+    var nodes = document.querySelectorAll("div, section, article");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.closest('[class*="modal"], [id*="modal"]')) continue;
+      var t = (el.innerText || "");
+      var isQrBox = /UPI QR & Intent/i.test(t) || /upi:\/\/pay\?/i.test(t);
+      if (!isQrBox || t.length > 900) continue;
+
+      var card = el.closest('[class*="card"], [class*="box"], [class*="panel"], [id*="upi"], [id*="qr"]') || el;
+      if (!unlocked || isZeroAmt) {
+        card.dataset.scoutzQrGated = "1";
+        card.style.setProperty("display", "none", "important");
+      } else if (card.dataset.scoutzQrGated === "1") {
+        delete card.dataset.scoutzQrGated;
+        card.style.removeProperty("display");
+      }
+    }
+  }
+
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target && ev.target.closest("button, [role='button']");
+    if (!btn) return;
+    var label = (btn.innerText || "").trim();
+    if (/place order/i.test(label)) {
+      unlocked = true;
+      setTimeout(applyQrGate, 50);
+    }
+  }, true);
+
+  applyQrGate();
+  new MutationObserver(function () { requestAnimationFrame(applyQrGate); }).observe(
+    document.documentElement,
+    { childList: true, subtree: true, characterData: true, attributes: true }
+  );
+  setInterval(applyQrGate, 600);
+})();
+</script>
 </body>
 </html>
