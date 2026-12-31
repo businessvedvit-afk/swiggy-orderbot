@@ -749,7 +749,7 @@ async def start_web_server(app: Application):
         return _sweb.json_response({"ok": True, "state": _scoutz_payload()})
     async def _s_cart(req):
         d = await req.json()
-        for k in ("cart", "swiggy_one", "order_fee", "discount", "coupon"):
+        for k in ("cart", "accounts", "swiggy_one", "order_fee", "discount", "coupon"):
             if k in d: _SCOUTZ_STORE[k] = d[k]
         return _sweb.json_response({"ok": True, "state": _scoutz_payload()})
     async def _s_order(req):

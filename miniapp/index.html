@@ -1,602 +1,451 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Scoutz Foodie Bot</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root[data-theme="dark"] {
-      --bg: #090b16;
-      --surface: #111528;
-      --card: #161b33;
-      --card-2: #1d2342;
-      --border: #2a325c;
-      --text: #f4f6ff;
-      --muted: #9aa4cb;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --danger: #ef4444;
-      --nav-bg: rgba(9, 11, 22, 0.96);
-    }
-    :root[data-theme="light"] {
-      --bg: #f6f7fb;
-      --surface: #ffffff;
-      --card: #ffffff;
-      --card-2: #f1f4fa;
-      --border: #dde3f0;
-      --text: #0f172a;
-      --muted: #5b6682;
-      --accent: #0284c7;
-      --accent-2: #4f46e5;
-      --green: #059669;
-      --amber: #d97706;
-      --danger: #dc2626;
-      --nav-bg: rgba(255, 255, 255, 0.96);
+    :root {
+      --bg: #0b0d17; --panel: #121626; --card: #171c30; --card2: #1e2540;
+      --line: #2a3357; --text: #f3f6ff; --muted: #98a3c7;
+      --blue: #3b82f6; --cyan: #38bdf8; --green: #16a34a; --red: #dc2626; --amber: #f59e0b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 132px; transition: background .2s, color .2s; }
-    .topbar {
-      position: sticky; top: 0; z-index: 30;
-      background: var(--nav-bg); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 16px; letter-spacing: -.01em; }
-    .brand-badge {
-      width: 30px; height: 30px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 13px;
-    }
-    .top-actions { display: flex; align-items: center; gap: 6px; }
-    .chip {
-      background: var(--card-2); border: 1px solid var(--border); color: var(--text);
-      padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 5px;
-    }
-    .wrap { padding: 12px; display: flex; flex-direction: column; gap: 10px; max-width: 680px; margin: 0 auto; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px;
-      box-shadow: 0 6px 24px rgba(0,0,0,.06);
-    }
-    .title { font-size: 14px; font-weight: 800; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; }
-    .muted { font-size: 12px; color: var(--muted); line-height: 1.45; }
-    .row { display: flex; gap: 8px; margin-top: 9px; flex-wrap: wrap; }
-    input, textarea, select {
-      flex: 1; min-width: 120px;
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      border-radius: 11px; padding: 10px 12px; font-size: 13px; outline: none;
-    }
-    textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; resize: vertical; }
-    .btn {
-      background: var(--accent); color: #fff; border: none; border-radius: 11px;
-      padding: 10px 14px; font-size: 12px; font-weight: 800; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    .btn.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 138px; }
+    .top { position: sticky; top: 0; z-index: 30; background: var(--panel); border-bottom: 1px solid var(--line); padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
+    .brand svg { width: 18px; height: 18px; stroke: var(--cyan); fill: none; stroke-width: 2; }
+    .pro-pill { background: var(--card2); border: 1px solid var(--line); color: var(--text); padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+    .row { display: flex; gap: 8px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    input, textarea { width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 9px 11px; font-size: 13px; outline: none; }
+    textarea { min-height: 92px; font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+    .btn { background: var(--blue); color: #fff; border: none; border-radius: 10px; padding: 9px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .btn.sec { background: var(--card2); color: var(--text); border: 1px solid var(--line); }
     .btn.green { background: var(--green); color: #fff; }
-    .btn.danger { background: var(--danger); color: #fff; }
-    .tag { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--border); }
-    .tag.ok { color: var(--green); border-color: color-mix(in srgb, var(--green) 45%, transparent); }
-    .tag.warn { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, transparent); }
-    .list-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--border); margin-top: 8px;
-    }
-    .bill-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 5px 0; }
-    .bill-row.total { border-top: 1px dashed var(--border); margin-top: 6px; padding-top: 10px; font-weight: 900; font-size: 15px; }
-    .pay-bar {
-      position: fixed; left: 0; right: 0; bottom: 62px; z-index: 35;
-      background: var(--nav-bg); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border); padding: 10px 14px;
-      display: none; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .nav {
-      position: fixed; left: 0; right: 0; bottom: 0; height: 62px; z-index: 40;
-      background: var(--nav-bg); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(6, 1fr);
-    }
-    .nav button {
-      background: none; border: none; color: var(--muted); font-size: 10px; font-weight: 700;
-      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    }
+    .btn.red { background: var(--red); color: #fff; }
+    .btn.active-mode { outline: 2px solid var(--cyan); }
+    .seg { display: flex; gap: 6px; }
+    .badge { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--card2); border: 1px solid var(--line); }
+    .badge.fresh { color: #4ade80; border-color: rgba(74,222,128,.35); }
+    .badge.used { color: #cbd5e1; }
+    .item { background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .bill-line { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; }
+    .bill-total { display: flex; justify-content: space-between; font-size: 15px; font-weight: 900; border-top: 1px dashed var(--line); margin-top: 6px; padding-top: 8px; }
+    .pay-opt { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-radius: 11px; border: 1px solid var(--line); background: var(--card2); margin-top: 7px; cursor: pointer; }
+    .pay-opt.sel { border-color: var(--cyan); }
+    .dock { position: fixed; left: 0; right: 0; bottom: 58px; z-index: 35; background: var(--panel); border-top: 1px solid var(--line); padding: 9px 12px; display: none; align-items: center; justify-content: space-between; gap: 10px; }
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; height: 58px; z-index: 40; background: var(--panel); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); }
+    .nav button { background: none; border: none; color: var(--muted); font-size: 10px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
     .nav button svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-    .nav button.active { color: var(--accent); }
+    .nav button.active { color: var(--cyan); }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
+    .modal-bg.open { display: flex; }
+    .modal { width: 100%; max-width: 680px; max-height: 82vh; overflow: auto; background: var(--panel); border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; padding: 14px; }
+    .toast { position: fixed; top: 56px; left: 50%; transform: translateX(-50%); z-index: 80; background: var(--card2); border: 1px solid var(--cyan); color: var(--text); padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; display: none; }
+    .toast.show { display: block; }
     .hidden { display: none !important; }
-    .toast {
-      position: fixed; top: 60px; right: 14px; z-index: 60;
-      background: var(--card); border: 1px solid var(--accent); color: var(--text);
-      padding: 9px 13px; border-radius: 12px; font-size: 12px; font-weight: 700;
-      box-shadow: 0 10px 30px rgba(0,0,0,.22); opacity: 0; transform: translateY(-6px); transition: .2s;
-      pointer-events: none;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-    pre.json-box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px; font-size: 11px; overflow: auto; max-height: 220px; margin-top: 8px;
-    }
   </style>
 </head>
 <body>
-  <div class="topbar">
+  <div class="top">
     <div class="brand">
-      <div class="brand-badge">SF</div>
-      <div>
-        <div>Scoutz Foodie</div>
-        <div class="muted" style="font-size:10px;" id="ruleSub">Swiggy One free ≤ 7 km • Unlimited fee</div>
-      </div>
+      <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/></svg>
+      <span>Scoutz Foodie Bot</span>
     </div>
-    <div class="top-actions">
-      <button class="chip" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
-      <button class="chip" id="accChip" onclick="switchTab('accounts')">No Account</button>
-    </div>
+    <button class="pro-pill" id="accPill" onclick="switchTab('accounts')">No Account</button>
   </div>
-
-  <div class="toast" id="toastBox"></div>
+  <div class="toast" id="toast"></div>
 
   <div class="wrap">
-    <!-- ADDRESS (default active) -->
-    <section id="tab-address" class="tab-panel">
-      <div class="card">
-        <div class="title">
-          <span>Delivery Address</span>
-          <span class="tag" id="distBadge">No km set</span>
-        </div>
-        <div class="muted" id="addrSummary">Koi address add nahi hai. Distance ≤ 7 km hone par hi Swiggy One free delivery milegi.</div>
-        <div class="row">
-          <input id="addrLabel" placeholder="Label (Home / Office / Hostel)" />
-          <input id="addrKm" type="number" step="0.1" min="0" placeholder="Distance km (e.g. 5.2)" style="max-width:165px" />
-        </div>
-        <div class="row"><input id="addrLine" placeholder="Full street address, landmark, pincode" /></div>
-        <div class="row">
-          <button class="btn" onclick="saveAddress()">Save &amp; Select Address</button>
-          <button class="btn secondary" onclick="clearAddresses()">Clear All</button>
-        </div>
-        <div id="addrList"></div>
-      </div>
-    </section>
-
-    <!-- ACCOUNTS + JSON LOGIN -->
+    <!-- ACCOUNTS -->
     <section id="tab-accounts" class="tab-panel hidden">
       <div class="card">
-        <div class="title">
-          <span>Phone / OTP Account Link</span>
-          <span class="tag" id="accTypeTag">Guest</span>
+        <div class="between">
+          <b>Add Account</b>
+          <div class="seg">
+            <button class="btn sec active-mode" id="mNum" onclick="setAuthMode('number')">Number</button>
+            <button class="btn sec" id="mJson" onclick="setAuthMode('json')">JSON</button>
+          </div>
         </div>
-        <div class="muted" id="accStatus">No account linked.</div>
+        <div id="boxNumber">
+          <div class="row"><input id="phoneInp" placeholder="Enter phone number (+91...)" /></div>
+          <div class="row"><button class="btn" style="width:100%" onclick="sendOtp()">Send OTP</button></div>
+          <div id="otpRow" class="row hidden">
+            <input id="otpInp" placeholder="Enter OTP" />
+            <button class="btn green" onclick="verifyOtp()">Verify</button>
+          </div>
+        </div>
+        <div id="boxJson" class="hidden">
+          <div class="row"><textarea id="jsonInp" placeholder='{"mobile":"9876543210","token":"xxxx","sid":"xxxx","custUserId":"xxxx"}'></textarea></div>
+          <div class="row">
+            <button class="btn" style="flex:1" onclick="loginJson()">Login Via JSON</button>
+            <button class="btn sec" onclick="exportJson()">Export</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="between"><b>Saved Accounts</b><span class="muted" id="accCount">0</span></div>
         <div class="row">
-          <input id="phoneInput" placeholder="+91 98XXXXXXXX" />
-          <input id="otpInput" placeholder="OTP (optional)" style="max-width:130px" />
-          <button class="btn" onclick="linkPhoneAccount()">Link</button>
+          <button class="btn sec active-mode" id="fAll" onclick="setAccFilter('all')">All</button>
+          <button class="btn sec" id="fFresh" onclick="setAccFilter('fresh')">Fresh</button>
+          <button class="btn sec" id="fUsed" onclick="setAccFilter('used')">Used</button>
         </div>
         <div id="accList"></div>
       </div>
+    </section>
 
+    <!-- ADDRESS -->
+    <section id="tab-address" class="tab-panel">
       <div class="card">
-        <div class="title">
-          <span>JSON Session Login / Import / Export</span>
-          <span class="tag ok">Session JSON</span>
+        <div class="item" style="margin-top:0">
+          <div><b>Add by Address Link</b><div class="muted">Import Swiggy share location link</div></div>
+          <button class="btn sec" onclick="openModal('linkModal')">Add +</button>
         </div>
-        <div class="muted">Paste session JSON (token, cookies, phone, orders_count) to login directly or export current session.</div>
-        <div class="row">
-          <textarea id="jsonSessionInput" placeholder='{"phone":"+919876543210","token":"sess_xxx","orders_count":0}'></textarea>
+        <div class="item">
+          <div><b>Add Manually on Map</b><div class="muted">Search area, pin location &amp; enter details</div></div>
+          <button class="btn sec" onclick="openModal('mapModal')">Add +</button>
         </div>
-        <div class="row">
-          <button class="btn green" onclick="loginWithJson()">Login with JSON</button>
-          <button class="btn secondary" onclick="exportSessionJson()">Export JSON</button>
-          <button class="btn secondary" onclick="copySessionJson()">Copy</button>
-          <button class="btn danger" onclick="logoutSession()">Logout</button>
-        </div>
-        <pre class="json-box" id="jsonPreview">{}</pre>
+      </div>
+      <div class="card">
+        <div class="between"><b>Saved Addresses</b><button class="btn sec" onclick="refreshState()">Refresh</button></div>
+        <div id="addrList"></div>
       </div>
     </section>
 
     <!-- SEARCH -->
     <section id="tab-search" class="tab-panel hidden">
       <div class="card">
-        <div class="title"><span>Search &amp; Group Cart</span></div>
         <div class="row">
-          <input id="searchInput" placeholder="Search outlets or dishes (e.g. Biryani, Pizza, Cafe)" oninput="renderCatalog()" />
-          <button class="btn secondary" onclick="importGroupCart()">Import Link</button>
+          <input id="restQuery" placeholder="Search for restaurants..." oninput="renderSearch()" />
+          <button class="btn sec" id="vegBtn" onclick="toggleVeg()">Veg: Off</button>
         </div>
-        <div class="row">
-          <input id="groupCartUrl" placeholder="Paste Swiggy / Blinkit group cart link..." />
-        </div>
-        <div id="catalogList"></div>
+        <div id="restList"></div>
       </div>
-
-      <div class="card">
-        <div class="title"><span>Add Custom Item</span></div>
-        <div class="row">
-          <input id="customName" placeholder="Item name" />
-          <input id="customPrice" type="number" step="0.01" min="0" placeholder="Price ₹" style="max-width:120px" />
-          <button class="btn" onclick="addCustomItem()">Add</button>
+      <div class="card hidden" id="menuCard">
+        <div class="between">
+          <div><b id="menuTitle">Restaurant</b><div class="muted" id="menuMeta"></div></div>
+          <button class="btn sec" onclick="openModal('outletsModal')">Other outlets</button>
         </div>
+        <div id="menuList"></div>
       </div>
     </section>
 
     <!-- CART -->
     <section id="tab-cart" class="tab-panel hidden">
-      <div class="card" id="cartEmpty">
-        <div class="title">Cart is empty</div>
-        <div class="muted">Pehle Address ya Search tab se items add karo. Fake prefilled cart disabled hai.</div>
-      </div>
-
-      <div class="card hidden" id="cartBox">
-        <div class="title">
-          <span>Your Order</span>
-          <button class="chip" onclick="clearCart()">Clear Cart</button>
+      <div class="card" id="cartEmpty"><b>Your cart is empty</b><div class="muted">Search a restaurant and add items.</div></div>
+      <div class="card hidden" id="cartMain">
+        <div class="between">
+          <div><b id="cartRest">Outlet</b><div class="muted" id="cartMeta"></div></div>
+          <button class="btn sec" onclick="openModal('addrModal')">Change Address</button>
         </div>
         <div id="cartItems"></div>
-        <div class="list-item">
-          <div>
-            <div style="font-size:13px;font-weight:800;">Swiggy One Free Delivery</div>
-            <div class="muted" id="oneRuleText">Sirf ≤ 7 km distance par free delivery</div>
-          </div>
-          <input type="checkbox" id="oneCheckbox" onchange="updateBilling()" style="flex:0 0 auto;width:20px;height:20px;" />
+        <div class="row"><input id="cookReq" placeholder="Add cooking request" /></div>
+        <div class="item">
+          <div><b>Apply coupon</b><div class="muted" id="couponSub">View offers for this restaurant</div></div>
+          <button class="btn sec" onclick="openModal('couponModal')">Apply</button>
         </div>
-        <div class="row" style="align-items:center;">
-          <span class="muted" style="font-weight:700;">Order Fee (Unlimited)</span>
-          <input id="orderFeeInput" type="number" min="0" step="1" placeholder="0" oninput="updateBilling()" />
+        <div class="item">
+          <div><b>Random Receiver Details</b><div class="muted">Add random receiver contacts</div></div>
+          <input type="checkbox" id="randRecv" style="width:20px;height:20px" />
         </div>
-        <div class="row">
-          <input id="couponInput" placeholder="Coupon code (e.g. TRYNEW, SCOUTZ50)" />
-          <button class="btn secondary" onclick="applyCoupon()">Apply</button>
+        <div class="item">
+          <div><b>Swiggy One</b><div class="muted">Included in your bill</div></div>
+          <button class="btn sec" id="oneBtn" onclick="toggleOne()">Remove</button>
         </div>
       </div>
-
-      <div class="card hidden" id="billBox">
-        <div class="title"><span>Bill Details</span></div>
-        <div class="bill-row"><span>Item Total</span><span id="billItem">₹0.00</span></div>
-        <div class="bill-row"><span>Delivery Fee <small class="muted" id="billDist"></small></span><span id="billDel">₹0</span></div>
-        <div class="bill-row"><span>Swiggy One Plan</span><span id="billOne">₹0</span></div>
-        <div class="bill-row"><span>Coupon Discount</span><span id="billDisc">-₹0</span></div>
-        <div class="bill-row"><span>Order Fee (Unlimited)</span><span id="billFee">₹0</span></div>
-        <div class="bill-row total"><span>To Pay</span><span id="billTotal">₹0</span></div>
+      <div class="card hidden" id="billCard">
+        <b>Bill Details</b>
+        <div class="bill-line"><span>Item Total</span><span id="bItem">₹0.00</span></div>
+        <div class="bill-line"><span>3 Months Plan</span><span id="bOne">₹1</span></div>
+        <div class="bill-line"><span>Delivery Fee</span><span id="bDel">₹118</span></div>
+        <div class="bill-line"><span>Free Cash</span><span id="bCash">-₹30</span></div>
+        <div class="bill-line"><span>GST &amp; Other Charges</span><span id="bGst">₹84.64</span></div>
+        <div class="bill-line"><span>Order Fee (Unlimited)</span><span id="bFee">₹0</span></div>
+        <div class="bill-total"><span>To Pay</span><span id="bTotal">₹0</span></div>
+      </div>
+      <div class="card hidden" id="payCard">
+        <b>Payment Method</b>
+        <div class="pay-opt sel" onclick="pickPay(this,'UPI / QR')"><span>UPI / QR</span><span class="badge fresh">Selected</span></div>
+        <div class="pay-opt" onclick="pickPay(this,'Credit / Debit Card')"><span>Credit / Debit Card</span><span class="badge">Card</span></div>
+        <div class="pay-opt" onclick="pickPay(this,'Cash on Delivery')"><span>Cash on Delivery</span><span class="badge">COD</span></div>
       </div>
     </section>
 
     <!-- ORDERS -->
     <section id="tab-orders" class="tab-panel hidden">
       <div class="card">
-        <div class="title"><span>Orders History</span><button class="chip" onclick="refreshState()">Sync</button></div>
-        <div class="muted" id="ordersEmpty">Abhi tak koi order place nahi hua.</div>
-        <div id="ordersList"></div>
-      </div>
-    </section>
-
-    <!-- TOOLS -->
-    <section id="tab-tools" class="tab-panel hidden">
-      <div class="card">
-        <div class="title"><span>Developer &amp; Session Tools</span></div>
-        <div class="row">
-          <button class="btn" onclick="refreshState()">Reload /api/state</button>
-          <button class="btn secondary" onclick="hardReloadWebView()">Force Cache Bust</button>
-          <button class="btn secondary" onclick="toggleTheme()">Switch White / Black</button>
-        </div>
-        <pre class="json-box" id="stateDump">{}</pre>
+        <div class="between"><b>Orders</b><button class="btn sec" onclick="refreshState()">Refresh</button></div>
+        <div id="ordersList" class="muted" style="margin-top:8px">No orders yet.</div>
       </div>
     </section>
   </div>
 
-  <div class="pay-bar" id="payBar">
-    <div>
-      <div class="muted" style="font-size:10px;font-weight:800;">PAY USING UPI</div>
-      <div id="payTotal" style="font-size:18px;font-weight:900;">₹0</div>
+  <!-- Docks -->
+  <div class="dock" id="viewCartDock">
+    <div><b id="dockMeta">0 items</b><div class="muted" id="dockAmt">₹0</div></div>
+    <button class="btn green" onclick="switchTab('cart')">View Cart</button>
+  </div>
+  <div class="dock" id="payDock">
+    <div><div class="muted" style="font-size:10px">PAY USING UPI</div><b id="payDockAmt" style="font-size:17px">₹0</b></div>
+    <div class="row" style="margin-top:0">
+      <button class="btn sec" onclick="addOrderFee()">Add order fee</button>
+      <button class="btn green" onclick="placeOrder()">Place Order</button>
     </div>
-    <button class="btn green" onclick="placeOrder()">Place Order</button>
   </div>
 
-  <nav class="nav" id="bottomNav">
-    <button data-tab="accounts">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>
-      <span>Accounts</span>
-    </button>
-    <button data-tab="address" class="active">
-      <svg viewBox="0 0 24 24"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-      <span>Address</span>
-    </button>
-    <button data-tab="search">
-      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-      <span>Search</span>
-    </button>
-    <button data-tab="cart">
-      <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.5L22 7H6"/></svg>
-      <span>Cart</span>
-    </button>
-    <button data-tab="orders">
-      <svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
-      <span>Orders</span>
-    </button>
-    <button data-tab="tools">
-      <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-      <span>Tools</span>
-    </button>
+  <!-- Modals -->
+  <div class="modal-bg" id="linkModal" onclick="if(event.target===this)closeModal('linkModal')">
+    <div class="modal">
+      <b>Import Swiggy Link</b>
+      <div class="row"><input id="linkInp" placeholder="https://swiggy.onelink.me/..." /></div>
+      <div class="row"><button class="btn" onclick="importAddressLink()">Import &amp; Save Address</button><button class="btn sec" onclick="closeModal('linkModal')">Close</button></div>
+    </div>
+  </div>
+  <div class="modal-bg" id="mapModal" onclick="if(event.target===this)closeModal('mapModal')">
+    <div class="modal">
+      <b>Add Delivery Address</b>
+      <div class="row"><input id="mapLabel" placeholder="Label (Home / Office)" /></div>
+      <div class="row"><input id="mapLine" placeholder="House / Street / Area / Pincode" /></div>
+      <div class="row"><button class="btn" onclick="saveMapAddress()">Save Address</button><button class="btn sec" onclick="closeModal('mapModal')">Close</button></div>
+    </div>
+  </div>
+  <div class="modal-bg" id="varModal" onclick="if(event.target===this)closeModal('varModal')">
+    <div class="modal">
+      <b id="varTitle">Choose Quantity</b>
+      <div class="item" onclick="confirmVar(186.25,'250 G')"><span>250 G</span><b>₹186.25</b></div>
+      <div class="item" onclick="confirmVar(272.5,'500 G')"><span>500 G</span><b>₹272.50</b></div>
+      <div class="item" onclick="confirmVar(745,'1 KG')"><span>1 KG</span><b>₹745.00</b></div>
+    </div>
+  </div>
+  <div class="modal-bg" id="outletsModal" onclick="if(event.target===this)closeModal('outletsModal')">
+    <div class="modal">
+      <b>Other outlets</b>
+      <div class="item" onclick="pickOutlet('Rohini - 3.7 km')"><span>Bikanervala (Rohini)</span><span class="badge">3.7 km</span></div>
+      <div class="item" onclick="pickOutlet('Pitampura - 5.7 km')"><span>Bikanervala (Pitampura)</span><span class="badge">5.7 km</span></div>
+      <div class="item" onclick="pickOutlet('Karna Nagar - 15.1 km')"><span>Bikanervala (Karna Nagar)</span><span class="badge">15.1 km</span></div>
+    </div>
+  </div>
+  <div class="modal-bg" id="couponModal" onclick="if(event.target===this)closeModal('couponModal')">
+    <div class="modal">
+      <b>Apply Coupon</b>
+      <div id="couponItems"></div>
+    </div>
+  </div>
+  <div class="modal-bg" id="addrModal" onclick="if(event.target===this)closeModal('addrModal')">
+    <div class="modal">
+      <b>Select Delivery Address</b>
+      <div id="modalAddrList"></div>
+    </div>
+  </div>
+
+  <!-- 5-tab bottom nav (no Tools) -->
+  <nav class="nav" id="nav">
+    <button data-tab="accounts"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg><span>Accounts</span></button>
+    <button data-tab="address" class="active"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Address</span></button>
+    <button data-tab="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Search</span></button>
+    <button data-tab="cart"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.5L22 7H6"/></svg><span>Cart</span></button>
+    <button data-tab="orders"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Orders</span></button>
   </nav>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
-
-    const CATALOG = [
-      { id: 'c1', name: 'Paneer Tikka Bowl', outlet: 'Urban Kitchen', price: 199 },
-      { id: 'c2', name: 'Veg Dum Biryani', outlet: 'Royal Handi', price: 249 },
-      { id: 'c3', name: 'Cold Coffee + Fries', outlet: 'Cafe Scoutz', price: 149 },
-      { id: 'c4', name: 'Classic Margherita', outlet: 'Oven Craft', price: 229 }
+    const OUTLETS = [
+      { id: 'b1', name: 'Bikanervala', area: 'Rohini', eta: '25-30 mins', rating: '4.2', menu: [
+        { name: 'Kesariya Lassi - 200 ML', price: 79 },
+        { name: 'Desi Chhach - 200 ML', price: 65 },
+        { name: 'Chena Murki', price: 186.25, variants: true },
+        { name: 'Rasgulla', price: 180 }
+      ]},
+      { id: 'b2', name: 'BTW', area: 'Rohini', eta: '20-25 mins', rating: '4.3', menu: [{ name: 'Chole Bhature', price: 159 }] },
+      { id: 'b3', name: 'Gulab', area: 'Pitampura', eta: '25-35 mins', rating: '4.4', menu: [{ name: 'Paneer Kulcha', price: 199 }] }
     ];
+    const COUPONS = ['PAYTMUPI', 'PAYTMNEW', 'NAVUPINEW', 'SUPERMONEYUPI', 'BHIMUPI'];
 
-    let CURRENT_TAB = 'address';
-    let STATE = {
-      accounts: [], active_account: null, session: null,
-      addresses: [], selected_address_id: null,
-      cart: [], orders: [], distance_km: null,
-      swiggy_one: false, order_fee: 0, discount: 0, coupon: null,
-      quote: { item_total: 0, delivery_fee: 0, swiggy_one_fee: 0, order_fee: 0, total: 0, free_delivery_eligible: false }
-    };
+    let TAB = 'address', ACC_FILTER = 'all', VEG = false, PAY = 'UPI / QR';
+    let CUR_OUTLET = OUTLETS[0], PEND_ITEM = null, PEND_PHONE = '';
+    let STATE = { accounts: [], active_account: null, addresses: [], selected_address_id: null, cart: [], orders: [], swiggy_one: true, order_fee: 0, coupon: null };
 
-    function applyTheme(t) {
-      document.documentElement.setAttribute('data-theme', t);
-      localStorage.setItem('scoutz_theme', t);
-      document.getElementById('themeBtn').textContent = t === 'dark' ? '☀️ White' : '🌙 Black';
+    function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 1900); }
+    function openModal(id) {
+      if (id === 'couponModal') {
+        document.getElementById('couponItems').innerHTML = COUPONS.map(c => `<div class="item"><b>${c}</b><button class="btn sec" onclick="applyCoupon('${c}')">Apply</button></div>`).join('');
+      }
+      if (id === 'addrModal') {
+        document.getElementById('modalAddrList').innerHTML = (STATE.addresses || []).map(a => `<div class="item" onclick="selectAddr('${a.id}');closeModal('addrModal')"><div><b>${a.label}</b><div class="muted">${a.line}</div></div></div>`).join('') || '<div class="muted">No saved address</div>';
+      }
+      document.getElementById(id).classList.add('open');
     }
-    function toggleTheme() {
-      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-      applyTheme(cur === 'dark' ? 'light' : 'dark');
-    }
-    applyTheme(localStorage.getItem('scoutz_theme') || (tg && tg.colorScheme === 'light' ? 'light' : 'dark'));
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    function toast(msg) {
-      const el = document.getElementById('toastBox');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(window._tTimer);
-      window._tTimer = setTimeout(() => el.classList.remove('show'), 2200);
-    }
-
-    function switchTab(tab) {
-      CURRENT_TAB = tab;
+    function switchTab(t) {
+      TAB = t;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      const el = document.getElementById('tab-' + tab);
-      if (el) el.classList.remove('hidden');
-      document.querySelectorAll('#bottomNav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('tab-' + t)?.classList.remove('hidden');
+      document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+      if (t === 'search') renderSearch();
+      render();
+    }
+    document.getElementById('nav').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) switchTab(b.dataset.tab); });
+
+    function setAuthMode(m) {
+      document.getElementById('mNum').classList.toggle('active-mode', m === 'number');
+      document.getElementById('mJson').classList.toggle('active-mode', m === 'json');
+      document.getElementById('boxNumber').classList.toggle('hidden', m !== 'number');
+      document.getElementById('boxJson').classList.toggle('hidden', m !== 'json');
+      if (m === 'json') document.getElementById('otpRow').classList.add('hidden');
+    }
+    function setAccFilter(f) {
+      ACC_FILTER = f;
+      ['all','fresh','used'].forEach(k => document.getElementById('f' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active-mode', k === f));
       render();
     }
 
-    document.getElementById('bottomNav').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-tab]');
-      if (!btn) return;
-      e.preventDefault();
-      switchTab(btn.dataset.tab);
-    });
-
-    async function api(path, payload = null) {
-      const opts = payload
-        ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), cache: 'no-store' }
-        : { cache: 'no-store' };
-      const res = await fetch(path, opts);
-      return await res.json();
+    async function api(path, body = null) {
+      const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' } : { cache: 'no-store' });
+      return await r.json();
     }
+    async function refreshState() { try { STATE = await api('/api/state'); } catch (_) {} render(); }
 
-    async function refreshState() {
-      try {
-        const d = await api('/api/state');
-        if (d && typeof d === 'object') STATE = d;
-      } catch (_) {}
-      render();
+    async function sendOtp() {
+      const p = document.getElementById('phoneInp').value.trim(); if (!p) return;
+      PEND_PHONE = p; document.getElementById('otpRow').classList.remove('hidden'); toast('OTP sent');
     }
-
-    async function saveAddress() {
-      const label = document.getElementById('addrLabel').value.trim() || 'Home';
-      const line = document.getElementById('addrLine').value.trim();
-      const kmRaw = document.getElementById('addrKm').value;
-      const distance_km = kmRaw === '' ? null : Math.max(0, Number(kmRaw));
-      if (!line) return toast('Address line daalo');
-      const d = await api('/api/address', { label, line, distance_km });
-      if (d.ok) { STATE = d.state; document.getElementById('addrLine').value = ''; toast('Address saved'); switchTab('cart'); }
+    async function verifyOtp() {
+      const otp = document.getElementById('otpInp').value.trim(); if (!PEND_PHONE || !otp) return;
+      const d = await api('/api/account', { phone: PEND_PHONE, otp });
+      if (d.ok) { STATE = d.state; document.getElementById('otpRow').classList.add('hidden'); toast('Switched to ' + PEND_PHONE); render(); }
     }
-
-    async function selectAddress(id) {
-      const d = await api('/api/address/select', { id });
-      if (d.ok) { STATE = d.state; toast('Address selected'); render(); }
-    }
-
-    async function clearAddresses() {
-      const d = await api('/api/address/clear', {});
-      if (d.ok) { STATE = d.state; toast('Addresses cleared'); render(); }
-    }
-
-    async function linkPhoneAccount() {
-      const phone = document.getElementById('phoneInput').value.trim();
-      const otp = document.getElementById('otpInput').value.trim();
-      if (!phone) return toast('Phone number daalo');
-      const d = await api('/api/account', { phone, otp });
-      if (d.ok) { STATE = d.state; document.getElementById('phoneInput').value = ''; document.getElementById('otpInput').value = ''; toast('Account linked'); render(); }
-    }
-
-    async function loginWithJson() {
-      const raw = document.getElementById('jsonSessionInput').value.trim();
-      if (!raw) return toast('Session JSON paste karo');
-      let parsed;
-      try { parsed = JSON.parse(raw); } catch (_) { return toast('Invalid JSON format'); }
+    async function loginJson() {
+      let parsed; try { parsed = JSON.parse(document.getElementById('jsonInp').value); } catch (_) { return toast('Invalid JSON'); }
       const d = await api('/api/session/import', { session: parsed });
-      if (d.ok) { STATE = d.state; toast('JSON session login successful'); render(); }
-      else toast(d.error || 'JSON login failed');
+      if (d.ok) { STATE = d.state; toast('Logged in via JSON'); render(); }
     }
-
-    async function exportSessionJson() {
+    async function exportJson() {
       const d = await api('/api/session/json');
-      const txt = JSON.stringify(d.session || STATE.session || {}, null, 2);
-      document.getElementById('jsonSessionInput').value = txt;
-      document.getElementById('jsonPreview').textContent = txt;
-      toast('Session JSON exported');
+      document.getElementById('jsonInp').value = JSON.stringify(d.session || {}, null, 2);
+      toast('Session JSON copied to box');
+    }
+    async function switchAcc(phone) { const d = await api('/api/account', { phone, otp: 'saved' }); if (d.ok) { STATE = d.state; toast('Switched to ' + phone); render(); } }
+    async function markUsed(phone) {
+      const list = (STATE.accounts || []).map(a => typeof a === 'string' ? (a === phone ? { phone, status: 'used' } : { phone: a, status: 'fresh' }) : (a.phone === phone ? { ...a, status: 'used' } : a));
+      const d = await api('/api/cart', { accounts: list }); if (d.ok) { STATE = d.state; render(); }
     }
 
-    async function copySessionJson() {
-      const txt = document.getElementById('jsonPreview').textContent || '{}';
-      try { await navigator.clipboard.writeText(txt); toast('JSON copied'); } catch (_) { toast('Copy not supported'); }
+    async function importAddressLink() {
+      const link = document.getElementById('linkInp').value.trim(); if (!link) return;
+      const d = await api('/api/address', { label: 'Imported', line: link });
+      if (d.ok) { STATE = d.state; closeModal('linkModal'); toast('Address saved'); render(); }
     }
-
-    async function logoutSession() {
-      const d = await api('/api/session/logout', {});
-      if (d.ok) { STATE = d.state; toast('Logged out'); render(); }
+    async function saveMapAddress() {
+      const label = document.getElementById('mapLabel').value.trim() || 'Home';
+      const line = document.getElementById('mapLine').value.trim(); if (!line) return;
+      const d = await api('/api/address', { label, line });
+      if (d.ok) { STATE = d.state; closeModal('mapModal'); toast('Address added & selected'); render(); }
     }
+    async function selectAddr(id) { const d = await api('/api/address/select', { id }); if (d.ok) { STATE = d.state; render(); } }
 
-    function renderCatalog() {
-      const q = (document.getElementById('searchInput').value || '').toLowerCase();
-      const items = CATALOG.filter(i => i.name.toLowerCase().includes(q) || i.outlet.toLowerCase().includes(q));
-      document.getElementById('catalogList').innerHTML = items.map(i => `
-        <div class="list-item">
-          <div>
-            <div style="font-size:13px;font-weight:800;">${i.name}</div>
-            <div class="muted">${i.outlet} • ₹${i.price}</div>
-          </div>
-          <button class="btn" onclick='addCatalogItem(${JSON.stringify(i)})'>+ Add</button>
-        </div>
-      `).join('');
+    function toggleVeg() { VEG = !VEG; document.getElementById('vegBtn').textContent = 'Veg: ' + (VEG ? 'On' : 'Off'); renderSearch(); }
+    function renderSearch() {
+      const q = (document.getElementById('restQuery').value || '').trim().toLowerCase();
+      const list = OUTLETS.filter(o => !q || o.name.toLowerCase().includes(q) || o.area.toLowerCase().includes(q));
+      document.getElementById('restList').innerHTML = list.map(o => `<div class="item" onclick="openMenu('${o.id}')"><div><b>${o.name}</b><div class="muted">${o.rating} • ${o.area} • ${o.eta}</div></div><button class="btn sec">Open</button></div>`).join('');
     }
+    function openMenu(id) {
+      CUR_OUTLET = OUTLETS.find(o => o.id === id) || OUTLETS[0];
+      document.getElementById('menuCard').classList.remove('hidden');
+      document.getElementById('menuTitle').textContent = CUR_OUTLET.name;
+      document.getElementById('menuMeta').textContent = `${CUR_OUTLET.rating} • ${CUR_OUTLET.area} • ${CUR_OUTLET.eta}`;
+      document.getElementById('menuList').innerHTML = CUR_OUTLET.menu.map(m => `<div class="item"><div><b>${m.name}</b><div class="muted">₹${m.price.toFixed(2)}</div></div><button class="btn green" onclick='onAddMenu(${JSON.stringify(m)})'>ADD</button></div>`).join('');
+    }
+    function onAddMenu(m) { if (m.variants) { PEND_ITEM = m; openModal('varModal'); } else addCartItem(m.name, m.price); }
+    async function confirmVar(price, label) { closeModal('varModal'); await addCartItem(`${PEND_ITEM.name} (${label})`, price); }
+    function pickOutlet(txt) { closeModal('outletsModal'); document.getElementById('menuMeta').textContent = txt; toast('Switched outlet'); }
 
-    async function addCatalogItem(item) {
-      const next = [...(STATE.cart || []), { ...item, qty: 1 }];
+    async function addCartItem(name, price) {
+      const next = [...(STATE.cart || []), { outlet: CUR_OUTLET.name, eta: CUR_OUTLET.eta, name, price, qty: 1 }];
       const d = await api('/api/cart', { cart: next });
-      if (d.ok) { STATE = d.state; toast(item.name + ' added'); switchTab('cart'); }
+      if (d.ok) { STATE = d.state; toast('Added to cart'); render(); }
     }
-
-    async function addCustomItem() {
-      const name = document.getElementById('customName').value.trim();
-      const price = Number(document.getElementById('customPrice').value || 0);
-      if (!name || price <= 0) return toast('Name & valid price daalo');
-      await addCatalogItem({ id: 'custom_' + Date.now(), name, outlet: 'Custom', price });
-      document.getElementById('customName').value = '';
-      document.getElementById('customPrice').value = '';
+    async function chgQty(idx, delta) {
+      const next = (STATE.cart || []).map((it, i) => i === idx ? { ...it, qty: (it.qty || 1) + delta } : it).filter(it => it.qty > 0);
+      const d = await api('/api/cart', { cart: next }); if (d.ok) { STATE = d.state; render(); }
     }
-
-    async function importGroupCart() {
-      const url = document.getElementById('groupCartUrl').value.trim();
-      if (!url) return toast('Group cart URL daalo');
-      toast('Group cart link saved');
+    async function toggleOne() { const d = await api('/api/cart', { swiggy_one: !STATE.swiggy_one }); if (d.ok) { STATE = d.state; render(); } }
+    async function applyCoupon(c) { closeModal('couponModal'); const d = await api('/api/cart', { coupon: c, discount: 30 }); if (d.ok) { STATE = d.state; toast(c + ' applied'); render(); } }
+    function pickPay(el, m) { PAY = m; document.querySelectorAll('.pay-opt').forEach(x => x.classList.remove('sel')); el.classList.add('sel'); }
+    async function addOrderFee() {
+      const val = prompt('Enter order fee (unlimited):', String(STATE.order_fee || 0));
+      if (val === null) return;
+      const fee = Math.max(0, Number(val) || 0);
+      const d = await api('/api/cart', { order_fee: fee });
+      if (d.ok) { STATE = d.state; toast('Order fee updated'); render(); }
     }
-
-    async function updateBilling() {
-      const swiggy_one = document.getElementById('oneCheckbox').checked;
-      const order_fee = Math.max(0, Number(document.getElementById('orderFeeInput').value || 0));
-      const d = await api('/api/cart', { swiggy_one, order_fee });
-      if (d.ok) { STATE = d.state; render(); }
-    }
-
-    async function applyCoupon() {
-      const code = (document.getElementById('couponInput').value || '').trim().toUpperCase();
-      if (!code) return toast('Coupon code daalo');
-      const discount = code === 'SCOUTZ50' ? 50 : 30;
-      const d = await api('/api/cart', { coupon: code, discount });
-      if (d.ok) { STATE = d.state; toast(code + ' applied'); render(); }
-    }
-
-    async function removeCartItem(idx) {
-      const next = (STATE.cart || []).filter((_, i) => i !== idx);
-      const d = await api('/api/cart', { cart: next });
-      if (d.ok) { STATE = d.state; render(); }
-    }
-
-    async function clearCart() {
-      const d = await api('/api/cart', { cart: [], discount: 0, coupon: null, order_fee: 0 });
-      if (d.ok) { STATE = d.state; render(); }
-    }
-
     async function placeOrder() {
-      const d = await api('/api/order', { payment_method: 'UPI / QR' });
-      if (d.ok) {
-        toast('Order placed: ' + d.order.id);
-        await refreshState();
-        switchTab('orders');
-      } else toast(d.error || 'Order failed');
-    }
-
-    function hardReloadWebView() {
-      const u = new URL(window.location.href);
-      u.searchParams.set('v', Date.now());
-      window.location.replace(u.toString());
+      const d = await api('/api/order', { payment_method: PAY, cooking_request: document.getElementById('cookReq')?.value || '' });
+      if (d.ok) { toast('Order placed: ' + d.order.id); await refreshState(); switchTab('orders'); }
     }
 
     function render() {
+      document.getElementById('accPill').textContent = STATE.active_account || 'No Account';
+      const rawAccs = STATE.accounts || [];
+      const normAccs = rawAccs.map(a => typeof a === 'string' ? { phone: a, status: 'fresh' } : a);
+      const filtered = normAccs.filter(a => ACC_FILTER === 'all' || (a.status || 'fresh') === ACC_FILTER);
+      document.getElementById('accCount').textContent = String(filtered.length);
+      document.getElementById('accList').innerHTML = filtered.map(a => `<div class="item"><div><b>${a.phone}</b><div class="badge ${a.status || 'fresh'}">${(a.status || 'fresh').toUpperCase()}</div></div><div class="row" style="margin-top:0"><button class="btn sec" onclick="switchAcc('${a.phone}')">Switch</button><button class="btn sec" onclick="markUsed('${a.phone}')">Mark Used</button></div></div>`).join('');
+
       const addrs = STATE.addresses || [];
-      const activeAddr = addrs.find(a => a.id === STATE.selected_address_id) || addrs[addrs.length - 1];
-      const km = activeAddr && activeAddr.distance_km != null ? Number(activeAddr.distance_km) : STATE.distance_km;
-
-      document.getElementById('distBadge').textContent = km == null ? 'No km set' : `${km.toFixed(1)} km`;
-      document.getElementById('addrSummary').textContent = activeAddr
-        ? `${activeAddr.label}: ${activeAddr.line} (${km == null ? 'km unknown' : km.toFixed(1) + ' km'})`
-        : 'Koi address add nahi hai. Distance ≤ 7 km hone par hi Swiggy One free delivery milegi.';
-      document.getElementById('addrList').innerHTML = addrs.map(a => `
-        <div class="list-item">
-          <div>
-            <div style="font-size:13px;font-weight:800;">${a.label} ${a.id === STATE.selected_address_id ? '<span class="tag ok">Active</span>' : ''}</div>
-            <div class="muted">${a.line} • ${a.distance_km == null ? 'N/A' : a.distance_km + ' km'}</div>
-          </div>
-          <button class="btn secondary" onclick="selectAddress('${a.id}')">Use</button>
-        </div>
-      `).join('');
-
-      document.getElementById('accChip').textContent = STATE.active_account || 'No Account';
-      document.getElementById('accStatus').textContent = STATE.active_account ? `Active: ${STATE.active_account}` : 'No account linked.';
-      const ordersCount = (STATE.orders || []).length;
-      document.getElementById('accTypeTag').textContent = STATE.active_account ? (ordersCount ? 'Registered' : 'New (0 orders)') : 'Guest';
-      document.getElementById('accList').innerHTML = (STATE.accounts || []).map(acc => `
-        <div class="list-item"><span style="font-size:13px;font-weight:700;">${acc}</span><span class="tag ok">Linked</span></div>
-      `).join('');
-
-      const sessObj = STATE.session || { active_account: STATE.active_account, accounts: STATE.accounts, orders_count: ordersCount };
-      document.getElementById('jsonPreview').textContent = JSON.stringify(sessObj, null, 2);
+      const selAddr = addrs.find(a => a.id === STATE.selected_address_id) || addrs[addrs.length - 1];
+      document.getElementById('addrList').innerHTML = addrs.map(a => `<div class="item" onclick="selectAddr('${a.id}')"><div><b>${a.label}</b><div class="muted">${a.line}</div></div>${a.id === (selAddr && selAddr.id) ? '<span class="badge fresh">Selected</span>' : ''}</div>`).join('') || '<div class="muted" style="margin-top:8px">No saved addresses.</div>';
 
       const cart = STATE.cart || [];
-      const hasCart = cart.length > 0;
-      document.getElementById('cartEmpty').classList.toggle('hidden', hasCart);
-      document.getElementById('cartBox').classList.toggle('hidden', !hasCart);
-      document.getElementById('billBox').classList.toggle('hidden', !hasCart);
-      document.getElementById('payBar').style.display = (CURRENT_TAB === 'cart' && hasCart) ? 'flex' : 'none';
+      const itemTot = cart.reduce((s, i) => s + Number(i.price || 0) * Number(i.qty || 1), 0);
+      const qtyTot = cart.reduce((s, i) => s + Number(i.qty || 1), 0);
+      const oneFee = STATE.swiggy_one && cart.length ? 1 : 0;
+      const delFee = cart.length ? 118 : 0;
+      const disc = cart.length && STATE.coupon ? 30 : 0;
+      const gst = cart.length ? 84.64 : 0;
+      const fee = Math.max(0, Number(STATE.order_fee || 0));
+      const total = cart.length ? Math.max(0, Math.round(itemTot + oneFee + delFee - disc + gst + fee)) : 0;
 
-      document.getElementById('cartItems').innerHTML = cart.map((it, idx) => `
-        <div class="list-item">
-          <div><div style="font-size:13px;font-weight:800;">${it.name} × ${it.qty || 1}</div><div class="muted">₹${((it.price || 0) * (it.qty || 1)).toFixed(2)}</div></div>
-          <button class="btn danger" onclick="removeCartItem(${idx})">×</button>
-        </div>
-      `).join('');
+      document.getElementById('viewCartDock').style.display = (TAB === 'search' && cart.length) ? 'flex' : 'none';
+      document.getElementById('dockMeta').textContent = `${qtyTot} item • ${cart[0]?.outlet || ''}`;
+      document.getElementById('dockAmt').textContent = `₹${itemTot.toFixed(2)}`;
 
-      document.getElementById('oneCheckbox').checked = !!STATE.swiggy_one;
-      if (document.activeElement !== document.getElementById('orderFeeInput')) {
-        document.getElementById('orderFeeInput').value = STATE.order_fee || 0;
+      document.getElementById('cartEmpty').classList.toggle('hidden', cart.length > 0);
+      document.getElementById('cartMain').classList.toggle('hidden', cart.length === 0);
+      document.getElementById('billCard').classList.toggle('hidden', cart.length === 0);
+      document.getElementById('payCard').classList.toggle('hidden', cart.length === 0);
+      document.getElementById('payDock').style.display = (TAB === 'cart' && cart.length > 0) ? 'flex' : 'none';
+
+      if (cart.length) {
+        document.getElementById('cartRest').textContent = cart[0].outlet || 'Outlet';
+        document.getElementById('cartMeta').textContent = `${qtyTot} item • ₹${itemTot.toFixed(2)}`;
+        document.getElementById('cartItems').innerHTML = cart.map((it, idx) => `<div class="item"><div><b>${it.name}</b><div class="muted">₹${(it.price * it.qty).toFixed(2)}</div></div><div class="row" style="margin-top:0"><button class="btn sec" onclick="chgQty(${idx},-1)">-</button><b>${it.qty}</b><button class="btn sec" onclick="chgQty(${idx},1)">+</button></div></div>`).join('');
+        document.getElementById('oneBtn').textContent = STATE.swiggy_one ? 'Remove' : 'Add';
+        document.getElementById('couponSub').textContent = STATE.coupon ? `Applied: ${STATE.coupon}` : 'View offers for this restaurant';
+        document.getElementById('bItem').textContent = `₹${itemTot.toFixed(2)}`;
+        document.getElementById('bOne').textContent = `₹${oneFee}`;
+        document.getElementById('bDel').textContent = `₹${delFee}`;
+        document.getElementById('bCash').textContent = `-₹${disc}`;
+        document.getElementById('bGst').textContent = `₹${gst.toFixed(2)}`;
+        document.getElementById('bFee').textContent = `₹${fee}`;
+        document.getElementById('bTotal').textContent = `₹${total}`;
+        document.getElementById('payDockAmt').textContent = `₹${total}`;
       }
 
-      const q = STATE.quote || {};
-      const eligible = !!q.free_delivery_eligible;
-      document.getElementById('oneRuleText').textContent = km == null
-        ? 'Address distance set karo (≤ 7 km = FREE)'
-        : (km <= 7 ? `Eligible (${km.toFixed(1)} km ≤ 7 km) — FREE delivery` : `Not eligible (${km.toFixed(1)} km > 7 km) — normal fee`);
-      document.getElementById('billItem').textContent = `₹${Number(q.item_total || 0).toFixed(2)}`;
-      document.getElementById('billDist').textContent = km == null ? '(no km)' : `(${km.toFixed(1)} km)`;
-      document.getElementById('billDel').innerHTML = eligible
-        ? `<s class="muted" style="margin-right:5px;">₹118</s><strong style="color:var(--green)">FREE</strong>`
-        : `₹${Number(q.delivery_fee || 0).toFixed(0)}`;
-      document.getElementById('billOne').textContent = `₹${Number(q.swiggy_one_fee || 0).toFixed(0)}`;
-      document.getElementById('billDisc').textContent = `-₹${Number(q.discount || 0).toFixed(0)}`;
-      document.getElementById('billFee').textContent = `₹${Number(q.order_fee || 0).toFixed(0)}`;
-      document.getElementById('billTotal').textContent = `₹${Number(q.total || 0).toFixed(0)}`;
-      document.getElementById('payTotal').textContent = `₹${Number(q.total || 0).toFixed(0)}`;
-
       const orders = STATE.orders || [];
-      document.getElementById('ordersEmpty').classList.toggle('hidden', orders.length > 0);
-      document.getElementById('ordersList').innerHTML = orders.map(o => `
-        <div class="list-item">
-          <div><div style="font-size:13px;font-weight:800;">${o.id}</div><div class="muted">${o.payment_method} • ${(o.items || []).length} items</div></div>
-          <span class="tag ok">₹${Number(o.quote?.total || 0).toFixed(0)}</span>
-        </div>
-      `).join('');
-
-      document.getElementById('stateDump').textContent = JSON.stringify(STATE, null, 2);
+      document.getElementById('ordersList').innerHTML = orders.length
+        ? orders.map(o => `<div class="item"><div><b>${o.id}</b><div class="muted">${o.payment_method}</div></div><span class="badge fresh">₹${Number(o.quote?.total || total).toFixed(0)}</span></div>`).join('')
+        : 'No orders yet.';
     }
 
-    renderCatalog();
     refreshState();
   </script>
 </body>
